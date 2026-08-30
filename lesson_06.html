@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Tutoring by Deni - Akar</title>
+    <!-- KaTeX CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <!-- KaTeX JS -->
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --secondary: #10B981;
+            --danger: #EF4444;
+            --light: #F3F4F6;
+            --dark: #1F2937;
+            --border: #E5E7EB;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            background-color: #f8fafc;
+            color: var(--dark);
+        }
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid var(--border);
+            padding: 20px;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+        .sidebar h2 {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-top: 0;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+        }
+        .sidebar button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px;
+            margin-bottom: 5px;
+            background: none;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .sidebar button:hover { background: var(--light); }
+        .sidebar button.active { background: var(--primary); color: white; font-weight: bold; }
+
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        header {
+            background: white;
+            padding: 15px 30px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .header-left h1 { margin: 0; font-size: 1.2rem; color: var(--dark); }
+        .header-left p { margin: 5px 0 0; color: var(--primary); font-weight: 600; }
+        
+        /* Modal */
+        .modal-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 400px;
+            text-align: center;
+        }
+        .modal-content ul { text-align: left; padding-left: 20px; }
+        .close-modal {
+            margin-top: 20px;
+            background: var(--dark);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        /* Content Area */
+        .content-area {
+            padding: 40px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        .translation {
+            font-size: 0.85rem;
+            font-style: italic;
+            color: #6B7280;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* Tasks */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .option {
+            border: 2px solid var(--border);
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+        }
+        .option:hover { border-color: var(--primary); }
+        .option.selected { border-color: var(--primary); background: #EEF2FF; }
+        .option.correct { border-color: var(--secondary); background: #ECFDF5; }
+        .option.incorrect { border-color: var(--danger); background: #FEF2F2; }
+        .option input { margin-right: 10px; }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        .btn-reset { background: var(--danger); }
+        .btn-print { background: var(--dark); }
+        
+        details {
+            margin-top: 15px;
+            background: #F9FAFB;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .pagination button {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .pagination button.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .icon-box {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea { 
+                position: absolute; 
+                left: 0; 
+                top: 0; 
+                width: 100%; 
+                display: block !important; 
+            }
+            .sidebar, header, .pagination, .btn { display: none !important; }
+            @page { size: A4; margin: 10mm; }
+            
+            /* Atur tabel agar fixed dan text wrap */
+            table { 
+                table-layout: fixed; 
+                width: 100% !important; 
+                border-collapse: collapse; 
+            }
+            th, td { 
+                word-wrap: break-word; 
+                overflow-wrap: break-word; 
+                padding: 5px; 
+                vertical-align: top;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Modal Class Rules -->
+    <div id="classRulesModal" class="modal">
+        <div class="modal-content">
+            <h2>Class Rules 📜</h2>
+            <span class="translation"><i>Aturan Kelas</i></span>
+            <ul>
+                <li>Berbicara secara bergantian <span class="translation"><i>Speak in turns</i></span></li>
+                <li>Meminta izin jika ingin meninggalkan kelas <span class="translation"><i>Ask for permission if you want to leave the class</i></span></li>
+                <li>Menyalakan kamera dan microphone jika diperlukan <span class="translation"><i>Turn on camera and microphone if needed</i></span></li>
+            </ul>
+            <button class="close-modal" onclick="closeModal()">Mengerti <span class="translation"><i>Understood</i></span></button>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>Menu Materi 📚</h2>
+        <div id="sidebarMenu"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header>
+            <div class="header-left">
+                <h1>Math Tutoring by Deni</h1>
+                <p>Topic: Akar (Roots)</p>
+            </div>
+            <button class="modal-btn" onclick="openModal()">Class Rules ⚖️</button>
+        </header>
+
+        <div class="content-area" id="contentArea">
+            <!-- Konten akan dirender di sini -->
+        </div>
+        
+        <div class="pagination" id="paginationArea">
+            <!-- Pagination akan dirender di sini -->
+        </div>
+    </div>
+
+    <!-- Print Area -->
+    <div id="printArea" style="display: none;"></div>
+
+    <script>
+        // Struktur Data Sidebar
+        const sections = [
+            { id: 'sec1', name: 'Spiral Review Warm-up (00:00-00:10)', type: 'structured' },
+            { id: 'sec2', name: 'Introduction & Real-World (00:10-00:15)', type: 'structured' },
+            { id: 'sec3', name: 'Review of Prior Knowledge (00:15-00:20)', type: 'structured' },
+            { id: 'sec4', name: 'Problem Introduction (00:20-00:30)', type: 'structured' },
+            { id: 'sec5', name: 'Guided Practice (00:30-00:45)', type: 'structured' },
+            { id: 'sec6', name: 'Independent Practice (00:45-00:55)', type: 'structured' },
+            { id: 'sec7', name: 'Consolidation & Reflection (00:55-01:00)', type: 'consolidation' },
+            { id: 'task1', name: 'Task 1', type: 'task', taskNum: 1 },
+            { id: 'task2', name: 'Task 2', type: 'task', taskNum: 2 },
+            { id: 'task3', name: 'Task 3', type: 'task', taskNum: 3 },
+            { id: 'task4', name: 'Task 4', type: 'task', taskNum: 4 },
+            { id: 'task5', name: 'Task 5', type: 'task', taskNum: 5 }
+        ];
+
+        let currentSection = sections[0];
+        let currentPage = 1;
+        const userAnswers = {}; // Menyimpan jawaban sementara
+
+        // Render Sidebar
+        const sidebarMenu = document.getElementById('sidebarMenu');
+        sections.forEach((sec, index) => {
+            let btn = document.createElement('button');
+            btn.innerText = sec.name;
+            btn.onclick = () => selectSection(sec);
+            btn.id = `btn-${sec.id}`;
+            if(index === 0) btn.classList.add('active');
+            sidebarMenu.appendChild(btn);
+        });
+
+        function selectSection(sec) {
+            currentSection = sec;
+            currentPage = 1;
+            document.querySelectorAll('.sidebar button').forEach(b => b.classList.remove('active'));
+            document.getElementById(`btn-${sec.id}`).classList.add('active');
+            renderContent();
+        }
+
+        function openModal() { document.getElementById('classRulesModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('classRulesModal').style.display = 'none'; }
+
+		// Helper untuk translasi
+		function trans(enText) {
+			return `<span class="translation"><i>${enText}</i></span>`;
+		}
+
+        // Helper untuk SVG Icon
+        function getIcon(name) {
+            const icons = {
+                warmup: `<svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`,
+                intro: `<svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`,
+                tree: `<svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M12 2L4 12h3v8h10v-8h3z"/></svg>`,
+                square: `<svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="1"/></svg>`,
+                root: `<svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h4l2-7 3 14 2-7h3"/></svg>`,
+                tile: `<svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`,
+                inverse: `<svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>`,
+                garden: `<svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/></svg>`
+            };
+            return `<div class="icon-box">${icons[name] || icons.intro}</div>`;
+        }
+
+        // Helper untuk shuffle array (random opsi)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // DATA MATERI - SEKARANG SUDAH TERISI UNTUK SEC 1 & SEC 2
+        const contentData = {
+            sec1: [ // Spiral Review Warm-up (13 Halaman: 1T, 3Task, 1T, 3Task, 1T, 4Task)
+                { type: 'theory', icon: 'warmup', text: `<h3>Review Perkalian (Multiplication Review)</h3><p>Halo! Sebelum kita mempelajari materi baru hari ini, yaitu <strong>Akar (Roots)</strong>, mari kita ingat kembali materi pertemuan sebelumnya: <strong>Perkalian (Multiplication)</strong>.</p> ${trans('Hello! Before we learn new material today, Roots, let\'s recall the material from the previous meeting: Multiplication.')}` },
+                { type: 'task', q: `Sebuah toko kue menerima pesanan 12 kotak cupcakes. Setiap kotak berisi 12 cupcakes. Berapa banyak total cupcakes yang harus dibuat? ${trans('A cake shop receives an order for 12 boxes of cupcakes. Each box contains 12 cupcakes. How many total cupcakes must be made?')}`, opts: ["124", "144", "156", "121", "169"], a: "144", exp: `Karena ada 12 kotak dan setiap kotak berisi 12, maka kita kalikan: $12 \\times 12 = 144$. ${trans('Since there are 12 boxes and each box contains 12, we multiply: $12 \\times 12 = 144$.')}` },
+                { type: 'task', q: `Deni berlatih sepak bola. Setiap hari ia menyentuh bola 15 kali. Jika ia berlatih selama 15 hari, berapa total sentuhan bola yang Deni lakukan? ${trans('Deni practices football. Every day he touches the ball 15 times. If he practices for 15 days, what is the total number of ball touches Deni makes?')}`, opts: ["205", "210", "225", "220", "230"], a: "225", exp: `Total sentuhan bola adalah $15 \\times 15 = 225$. ${trans('Total ball touches is $15 \\times 15 = 225$.')}` },
+                { type: 'task', q: `Di sekolah ada 8 kelas. Setiap kelas memiliki 8 siswa yang ikut ekstrakurikuler robotik. Berapa jumlah siswa total yang ikut robotik? ${trans('There are 8 classes in school. Each class has 8 students joining the robotics extracurricular. What is the total number of students joining robotics?')}`, opts: ["54", "56", "64", "72", "81"], a: "64", exp: `Jumlah siswa robotik adalah $8 \\times 8 = 64$. ${trans('The number of robotics students is $8 \\times 8 = 64$.')}` },
+                { type: 'theory', icon: 'square', text: `<h3>Luas Persegi (Area of a Square)</h3><p>Ingat rumus luas persegi? Luas = sisi $\\times$ sisi ($L = s \\times s$). Jika sisi sebuah persegi adalah 5 cm, maka luasnya adalah $5 \\times 5 = 25 \\text{ cm}^2$. ${trans('Remember the formula for the area of a square? Area = side $\\times$ side ($L = s \\times s$). If the side of a square is 5 cm, then the area is $5 \\times 5 = 25 \\text{ cm}^2$.')}` },
+                { type: 'task', q: `Taman berbentuk persegi memiliki panjang sisi 7 meter. Berapa luas taman tersebut? ${trans('A square-shaped garden has a side length of 7 meters. What is the area of the garden?')}`, opts: ["14 m²", "28 m²", "49 m²", "42 m²", "35 m²"], a: "49 m²", exp: `Luas persegi = $s \\times s = 7 \\times 7 = 49 \\text{ m}^2$. ${trans('Area of square = $s \\times s = 7 \\times 7 = 49 \\text{ m}^2$.')}` },
+                { type: 'task', q: `Sebuah ubin lantai berbentuk persegi dengan sisi 9 cm. Berapa luas satu ubin tersebut? ${trans('A floor tile is square-shaped with a side of 9 cm. What is the area of one tile?')}`, opts: ["18 cm²", "81 cm²", "90 cm²", "99 cm²", "80 cm²"], a: "81 cm²", exp: `Luas ubin = $9 \\times 9 = 81 \\text{ cm}^2$. ${trans('Area of tile = $9 \\times 9 = 81 \\text{ cm}^2$.')}` },
+                { type: 'task', q: `Pak Budi membuat kolam ikan berbentuk persegi dengan sisi 10 meter. Berapa luas permukaan kolam Pak Budi? ${trans('Mr. Budi makes a square-shaped fish pond with a side of 10 meters. What is the surface area of Mr. Budi\'s pond?')}`, opts: ["20 m²", "100 m²", "110 m²", "90 m²", "1000 m²"], a: "100 m²", exp: `Luas kolam = $10 \\times 10 = 100 \\text{ m}^2$. ${trans('Area of pond = $10 \\times 10 = 100 \\text{ m}^2$.')}` },
+                { type: 'theory', icon: 'inverse', text: `<h3>Operasi Invers (Inverse Operation)</h3><p>Perkalian dan pembagian adalah kebalikan (invers). Kebalikan dari mengkuadratkan (squaring) suatu angka adalah mencari <strong>Akar (Root)</strong>. Misalnya, kebalikan dari $6^2 = 36$ adalah mencari akar dari 36, yang hasilnya 6. ${trans('Multiplication and division are inverses. The inverse of squaring a number is finding the Root. For example, the inverse of $6^2 = 36$ is finding the square root of 36, which results in 6.')}` },
+                { type: 'task', q: `Jika luas sebuah kandang ayam berbentuk persegi adalah 16 m², berapa panjang sisi kandang tersebut? ${trans('If the area of a square-shaped chicken coop is 16 m², what is the side length of the coop?')}`, opts: ["2 m", "3 m", "4 m", "5 m", "8 m"], a: "4 m", exp: `Kita cari bilangan yang jika dikalikan dengan dirinya sendiri menghasilkan 16. Yaitu $4 \\times 4 = 16$. Jadi sisi = 4 m. ${trans('We look for a number that when multiplied by itself results in 16. That is $4 \\times 4 = 16$. So side = 4 m.')}` },
+                { type: 'task', q: `Sebuah peternakan sapi berbentuk persegi memiliki luas 49 hektar. Berapa panjang sisi peternakan tersebut? ${trans('A square-shaped cattle ranch has an area of 49 hectares. What is the side length of the ranch?')}`, opts: ["5 hektar", "6 hektar", "7 hektar", "8 hektar", "9 hektar"], a: "7 hektar", exp: `Karena $7 \\times 7 = 49$, maka panjang sisinya adalah 7 hektar. ${trans('Since $7 \\times 7 = 49$, the side length is 7 hectares.')}` },
+                { type: 'task', q: `Andi memiliki kertas stiker berbentuk persegi dengan luas 64 cm². Ia ingin memotong sisi-sisinya secara merata. Berapa ukuran panjang sisi kertas stiker tersebut? ${trans('Andi has a square-shaped sticker paper with an area of 64 cm². He wants to cut the sides evenly. What is the side length of the sticker paper?')}`, opts: ["6 cm", "7 cm", "8 cm", "9 cm", "10 cm"], a: "8 cm", exp: `Karena $8 \\times 8 = 64$, maka panjang sisi kertas stiker adalah 8 cm. ${trans('Since $8 \\times 8 = 64$, the side length of the sticker paper is 8 cm.')}` },
+                { type: 'task', q: `Ibu guru memberi tahu bahwa luas papan tulis yang berbentuk persegi adalah 81 dm². Berapa panjang sisi papan tulis tersebut? ${trans('The teacher tells that the area of the square-shaped blackboard is 81 dm². What is the side length of the blackboard?')}`, opts: ["8 dm", "9 dm", "10 dm", "11 dm", "7 dm"], a: "9 dm", exp: `Karena $9 \\times 9 = 81$, maka panjang sisi papan tulis adalah 9 dm. ${trans('Since $9 \\times 9 = 81$, the side length of the blackboard is 9 dm.')}` }
+            ],
+            sec2: [ // Introduction & Real-World Connection (13 Halaman)
+                { type: 'theory', icon: 'root', text: `<h3>Apa itu Akar? (What are Roots?)</h3><p>Hari ini kita akan mempelajari <strong>Akar Kuadrat (Square Root)</strong>. Akar kuadrat dari suatu bilangan adalah bilangan yang jika dikalikan dengan dirinya sendiri menghasilkan bilangan tersebut. Simbol akar adalah $\\sqrt{\\quad}$ (disebut "radical"). ${trans('Today we will learn about Square Roots. The square root of a number is a number that when multiplied by itself results in the original number. The root symbol is $\\sqrt{\\quad}$ (called "radical").')}` },
+                { type: 'task', q: `Akar kuadrat dari 25 adalah... ${trans('The square root of 25 is...')}`, opts: ["4", "5", "6", "7", "12.5"], a: "5", exp: `Karena $5 \\times 5 = 25$, maka $\\sqrt{25} = 5$. ${trans('Because $5 \\times 5 = 25$, then $\\sqrt{25} = 5$.')}` },
+                { type: 'task', q: `Akar kuadrat dari 36 adalah... ${trans('The square root of 36 is...')}`, opts: ["4", "5", "6", "7", "8"], a: "6", exp: `Karena $6 \\times 6 = 36$, maka $\\sqrt{36} = 6$. ${trans('Because $6 \\times 6 = 36$, then $\\sqrt{36} = 6$.')}` },
+                { type: 'task', q: `Akar kuadrat dari 49 adalah... ${trans('The square root of 49 is...')}`, opts: ["6", "7", "8", "9", "24.5"], a: "7", exp: `Karena $7 \\times 7 = 49$, maka $\\sqrt{49} = 7$. ${trans('Because $7 \\times 7 = 49$, then $\\sqrt{49} = 7$.')}` },
+                { type: 'theory', icon: 'garden', text: `<h3>Hubungannya dengan Dunia Nyata (Real-World Connection)</h3><p>Akar kuadrat sangat berguna dalam kehidupan sehari-hari, terutama dalam masalah ukuran dan luas. Misalnya, jika kamu tahu luas kebun berbentuk persegi, kamu bisa mencari panjang sisinya menggunakan akar. ${trans('Square roots are very useful in daily life, especially in problems involving size and area. For example, if you know the area of a square garden, you can find its side length using roots.')}` },
+                { type: 'task', q: `Pak Joko memiliki sawah berbentuk persegi dengan luas 100 m². Berapa panjang sisi sawah Pak Joko? ${trans('Mr. Joko has a square-shaped rice field with an area of 100 m². What is the side length of Mr. Joko\'s rice field?')}`, opts: ["5 m", "10 m", "20 m", "50 m", "90 m"], a: "10 m", exp: `Kita cari akar dari 100. $\\sqrt{100} = 10$, karena $10 \\times 10 = 100$. ${trans('We find the root of 100. $\\sqrt{100} = 10$, because $10 \\times 10 = 100$.')}` },
+                { type: 'task', q: `Sebuah lapangan futsal berbentuk persegi memiliki luas 225 m². Berapa panjang sisi lapangan tersebut? ${trans('A square-shaped futsal field has an area of 225 m². What is the side length of the field?')}`, opts: ["12 m", "13 m", "14 m", "15 m", "16 m"], a: "15 m", exp: `Kita cari akar dari 225. $\\sqrt{225} = 15$, karena $15 \\times 15 = 225$. ${trans('We find the root of 225. $\\sqrt{225} = 15$, because $15 \\times 15 = 225$.')}` },
+                { type: 'task', q: `Rumah Eko memiliki halaman belakang berbentuk persegi dengan luas 144 m². Ia ingin memagari sisinya. Berapa panjang satu sisi pagar yang dibutuhkan? ${trans('Eko\'s house has a square-shaped backyard with an area of 144 m². He wants to fence it. What is the length of one side of the fence needed?')}`, opts: ["10 m", "11 m", "12 m", "13 m", "14 m"], a: "12 m", exp: `Kita cari akar dari 144. $\\sqrt{144} = 12$, karena $12 \\times 12 = 144$. ${trans('We find the root of 144. $\\sqrt{144} = 12$, because $12 \\times 12 = 144$.')}` },
+                { type: 'theory', icon: 'tile', text: `<h3>Membaca Simbol Akar (Reading the Root Symbol)</h3><p>Simbol $\\sqrt{64}$ dibaca "akar dari 64" atau "square root of 64". Artinya kita mencari bilangan yang jika dikuadratkan menghasilkan 64. ${trans('The symbol $\\sqrt{64}$ is read as "root of 64" or "square root of 64". It means we are looking for a number that when squared results in 64.')}` },
+                { type: 'task', q: `Hasil dari $\\sqrt{81}$ adalah... ${trans('The result of $\\sqrt{81}$ is...')}`, opts: ["7", "8", "9", "10", "11"], a: "9", exp: `Karena $9^2 = 81$, maka $\\sqrt{81} = 9$. ${trans('Because $9^2 = 81$, then $\\sqrt{81} = 9$.')}` },
+                { type: 'task', q: `Sebuah pabrik memproduksi ubin keramik persegi. Jika luas satu ubin adalah 121 cm², berapakah panjang sisinya? ${trans('A factory produces square ceramic tiles. If the area of one tile is 121 cm², what is its side length?')}`, opts: ["10 cm", "11 cm", "12 cm", "13 cm", "14 cm"], a: "11 cm", exp: `Karena $\\sqrt{121} = 11$, maka panjang sisinya adalah 11 cm. ${trans('Because $\\sqrt{121} = 11$, the side length is 11 cm.')}` },
+                { type: 'task', q: `Hasil dari $\\sqrt{169}$ adalah... ${trans('The result of $\\sqrt{169}$ is...')}`, opts: ["11", "12", "13", "14", "15"], a: "13", exp: `Karena $13 \\times 13 = 169$, maka $\\sqrt{169} = 13$. ${trans('Because $13 \\times 13 = 169$, then $\\sqrt{169} = 13$.')}` },
+                { type: 'task', q: `Bu Sari membeli selembar kain bordir berbentuk persegi. Jika luas kain tersebut 196 dm², berapa panjang sisi kain tersebut? ${trans('Mrs. Sari bought a sheet of square-shaped embroidered cloth. If the area of the cloth is 196 dm², what is the side length of the cloth?')}`, opts: ["12 dm", "13 dm", "14 dm", "15 dm", "16 dm"], a: "14 dm", exp: `Karena $\\sqrt{196} = 14$, maka panjang sisi kain adalah 14 dm. ${trans('Because $\\sqrt{196} = 14$, the side length of the cloth is 14 dm.')}` }
+            ],
+            sec3: [ // Review of Prior Knowledge (13 Halaman)
+                { type: 'theory', icon: 'square', text: `<h3>Bilangan Kuadrat (Perfect Squares)</h3><p>Sebelum menghitung akar, kita harus mengenali bilangan kuadrat (perfect squares). Bilangan kuadrat adalah hasil dari suatu bilangan dikalikan dengan dirinya sendiri. Contoh: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100. ${trans('Before calculating roots, we must recognize perfect squares. A perfect square is the result of a number multiplied by itself. Examples: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100.')}` },
+                { type: 'task', q: `Manakah dari bilangan berikut yang BUKAN merupakan bilangan kuadrat? ${trans('Which of the following numbers is NOT a perfect square?')}`, opts: ["36", "49", "50", "64", "81"], a: "50", exp: `Karena $7 \\times 7 = 49$ dan $8 \\times 8 = 64$, maka 50 bukan bilangan kuadrat. ${trans('Because $7 \\times 7 = 49$ and $8 \\times 8 = 64$, 50 is not a perfect square.')}` },
+                { type: 'task', q: `Sebuah kotak penyimpanan mainan berbentuk kubus memiliki jumlah mainan total 27 buah. Jika mainan disusun membentuk kubus sempurna, berapa panjang sisi susunan mainan tersebut? ${trans('A toy storage box shaped like a cube has a total of 27 toys. If the toys are arranged to form a perfect cube, what is the side length of the toy arrangement?')}`, opts: ["2", "3", "4", "5", "9"], a: "3", exp: `(Catatan: Ini pengenalan awal ke akar pangkat 3). Karena $3 \\times 3 \\times 3 = 27$, maka panjang sisinya adalah 3. ${trans('Note: This is an intro to cube roots. Because $3 \\times 3 \\times 3 = 27$, the side length is 3.')}` },
+                { type: 'task', q: `Di sebuah acara lomba, panitia menyiapkan 16 buah balon yang akan dibagikan kepada pemenang. Balon dibagikan secara merata kepada sejumlah pemenang, dan setiap pemenang mendapat jumlah balon yang sama dengan jumlah pemenang itu sendiri. Berapa banyak pemenang yang ada? ${trans('In a competition, the committee prepares 16 balloons to be distributed to winners. The balloons are distributed evenly to a number of winners, and each winner gets the same number of balloons as the number of winners themselves. How many winners are there?')}`, opts: ["2", "3", "4", "5", "8"], a: "4", exp: `Jumlah pemenang = $\\sqrt{16} = 4$. Setiap pemenang dapat 4 balon, $4 \\times 4 = 16$. ${trans('Number of winners = $\\sqrt{16} = 4$. Each winner gets 4 balloons, $4 \\times 4 = 16$.')}` },
+                { type: 'theory', icon: 'inverse', text: `<h3>Memahami Kebalikan (Understanding Inverse)</h3><p>Mencari akar adalah kebalikan dari mencari kuadrat. Jika $x^2 = y$, maka $\\sqrt{y} = x$. Memahami hubungan ini sangat penting untuk menyelesaikan soal cerita. ${trans('Finding the root is the inverse of finding the square. If $x^2 = y$, then $\\sqrt{y} = x$. Understanding this relationship is crucial for solving word problems.')}` },
+                { type: 'task', q: `Jika sebuah persegi memiliki luas $y$, dan panjang sisinya $x$, manakah hubungan yang benar? ${trans('If a square has area $y$, and side length $x$, which relationship is correct?')}`, opts: ["$x = y^2$", "$y = x^2$", "$x = y + y$", "$y = x + x$", "$x = 2y$"], a: "$y = x^2$", exp: `Luas persegi adalah sisi kuadrat, jadi $y = x^2$. Kebalikannya, sisi adalah akar dari luas, $x = \\sqrt{y}$. ${trans('Area of a square is side squared, so $y = x^2$. Conversely, side is the root of area, $x = \\sqrt{y}$.')}` },
+                { type: 'task', q: `Sebuah kolam renang berbentuk persegi memiliki luas 225 meter persegi. Berapakah panjang sisi kolam renang tersebut? ${trans('A square-shaped swimming pool has an area of 225 square meters. What is the side length of the pool?')}`, opts: ["12 m", "13 m", "14 m", "15 m", "16 m"], a: "15 m", exp: `Panjang sisi = $\\sqrt{225} = 15$ meter. ${trans('Side length = $\\sqrt{225} = 15$ meters.')}` },
+                { type: 'task', q: `Sebuah kebun jagung berbentuk persegi. Jika kebun tersebut terdiri dari 169 tanaman jagung yang ditanam berjajar membentuk persegi sempurna, berapa jumlah tanaman jagung pada setiap sisi? ${trans('A corn field is square-shaped. If the field consists of 169 corn plants planted in rows forming a perfect square, how many corn plants are on each side?')}`, opts: ["11", "12", "13", "14", "15"], a: "13", exp: `Jumlah tanaman per sisi = $\\sqrt{169} = 13$. ${trans('Number of plants per side = $\\sqrt{169} = 13$.')}` },
+                { type: 'theory', icon: 'tree', text: `<h3>Mencari Akar dengan Faktorisasi (Finding Roots via Factorization)</h3><p>Untuk bilangan yang lebih besar, kita bisa memfaktorkan bilangan tersebut menjadi kelompok bilangan yang sama. Misalnya, $\\sqrt{196}$. Kita tahu $196 = 4 \\times 49$. Maka $\\sqrt{196} = \\sqrt{4} \\times \\sqrt{49} = 2 \\times 7 = 14$. ${trans('For larger numbers, we can factor the number into groups of the same numbers. For example, $\\sqrt{196}$. We know $196 = 4 \\times 49$. Then $\\sqrt{196} = \\sqrt{4} \\times \\sqrt{49} = 2 \\times 7 = 14$.')}` },
+                { type: 'task', q: `Hasil dari $\\sqrt{144}$ adalah... ${trans('The result of $\\sqrt{144}$ is...')}`, opts: ["10", "11", "12", "13", "14"], a: "12", exp: `Karena $12 \\times 12 = 144$, maka $\\sqrt{144} = 12$. Bisa juga difaktorkan: $\\sqrt{144} = \\sqrt{4 \\times 36} = 2 \\times 6 = 12$. ${trans('Because $12 \\times 12 = 144$, then $\\sqrt{144} = 12$. Can also be factored: $\\sqrt{144} = \\sqrt{4 \\times 36} = 2 \\times 6 = 12$.')}` },
+                { type: 'task', q: `Pak Tani memiliki lahan sawah seluas 256 meter persegi yang dibagi menjadi 4 petak sama besar yang masing-masing berbentuk persegi. Berapakah panjang sisi satu petak sawah Pak Tani? ${trans('A farmer has a 256 square meter rice field divided into 4 equal plots, each square-shaped. What is the side length of one plot of the farmer\'s field?')}`, opts: ["6 m", "7 m", "8 m", "9 m", "10 m"], a: "8 m", exp: `Luas satu petak = $256 / 4 = 64$ m². Panjang sisi = $\\sqrt{64} = 8$ m. ${trans('Area of one plot = $256 / 4 = 64$ m². Side length = $\\sqrt{64} = 8$ m.')}` },
+                { type: 'task', q: `Sebuah buku cerita memiliki halaman yang terdiri dari 100 baris kata. Jika jumlah baris kata sama dengan jumlah kata per baris, berapa jumlah kata per baris di buku tersebut? ${trans('A storybook has pages consisting of 100 lines of words. If the number of lines equals the number of words per line, how many words per line are in the book?')}`, opts: ["8", "9", "10", "11", "12"], a: "10", exp: `Jumlah kata per baris = $\\sqrt{100} = 10$. ${trans('Number of words per line = $\\sqrt{100} = 10$.')}` },
+                { type: 'task', q: `Di sebuah gudang, terdapat 81 karung gandum yang disusun membentuk tumpukan persegi. Berapa banyak karung gandum pada setiap baris sisi tumpukan tersebut? ${trans('In a warehouse, there are 81 sacks of wheat arranged to form a square pile. How many sacks of wheat are on each side row of the pile?')}`, opts: ["7", "8", "9", "10", "11"], a: "9", exp: `Jumlah karung per sisi = $\\sqrt{81} = 9$. ${trans('Number of sacks per side = $\\sqrt{81} = 9$.')}` }
+            ],
+            sec4: [ // Problem Introduction (13 Halaman)
+                { type: 'theory', icon: 'root', text: `<h3>Mengestimasi Akar (Estimating Roots)</h3><p>Tidak semua bilangan adalah bilangan kuadrat sempurna. Jika kita menemukan bilangan seperti 20, kita bisa mengestimasi akarnya. Karena $\\sqrt{16} = 4$ dan $\\sqrt{25} = 5$, maka $\\sqrt{20}$ berada di antara 4 dan 5. ${trans('Not all numbers are perfect squares. If we find a number like 20, we can estimate its root. Since $\\sqrt{16} = 4$ and $\\sqrt{25} = 5$, then $\\sqrt{20}$ is between 4 and 5.')}` },
+                { type: 'task', q: `Di antara dua bilangan bulat berapakah nilai $\\sqrt{30}$ berada? ${trans('Between which two whole numbers does the value of $\\sqrt{30}$ lie?')}`, opts: ["3 dan 4", "4 dan 5", "5 dan 6", "6 dan 7", "2 dan 3"], a: "5 dan 6", exp: `Karena $25 < 30 < 36$, maka $\\sqrt{25} < \\sqrt{30} < \\sqrt{36}$, yang berarti $5 < \\sqrt{30} < 6$. ${trans('Because $25 < 30 < 36$, then $\\sqrt{25} < \\sqrt{30} < \\sqrt{36}$, which means $5 < \\sqrt{30} < 6$.')}` },
+                { type: 'task', q: `Sebuah taman bermain ingin membuat kolam bundar dengan luas sekitar 40 meter persegi. Jika panjang jari-jari $r$ memenuhi $r^2 \\approx 40$, di antara bilangan bulat berapakah nilai $r$ yang paling mendekati? ${trans('A playground wants to make a circular pool with an area of about 40 square meters. If the radius $r$ satisfies $r^2 \\approx 40$, between which whole numbers is the value of $r$ closest?')}`, opts: ["5 dan 6", "6 dan 7", "7 dan 8", "4 dan 5", "3 dan 4"], a: "6 dan 7", exp: `Kita cari kuadrat yang mendekati 40. $6^2 = 36$ dan $7^2 = 49$. Karena 36 < 40 < 49, maka $r$ antara 6 dan 7. ${trans('We look for a square near 40. $6^2 = 36$ and $7^2 = 49$. Because 36 < 40 < 49, then $r$ is between 6 and 7.')}` },
+                { type: 'task', q: `Jika $\\sqrt{x}$ berada di antara 8 dan 9, manakah yang mungkin merupakan nilai $x$? ${trans('If $\\sqrt{x}$ is between 8 and 9, which of the following could be the value of $x$?')}`, opts: ["60", "63", "72", "85", "90"], a: "72", exp: `$8^2 = 64$ dan $9^2 = 81$. Nilai $x$ harus berada di antara 64 dan 81. Satu-satunya pilihan di rentang itu adalah 72. ${trans('$8^2 = 64$ and $9^2 = 81$. The value of $x$ must be between 64 and 81. The only option in that range is 72.')}` },
+                { type: 'theory', icon: 'garden', text: `<h3>Aplikasi Akar pada Soal Cerita (Application in Word Problems)</h3><p>Mari kita gabungkan operasi perkalian dan akar. Kadang kita perlu menghitung luas terlebih dahulu menggunakan perkalian, lalu mencari panjang sisinya dengan akar, atau sebaliknya. ${trans('Let\'s combine multiplication and root operations. Sometimes we need to calculate the area first using multiplication, then find the side length using roots, or vice versa.')}` },
+                { type: 'task', q: `Sebuah taman berbentuk persegi panjang dengan panjang 16 m dan lebar 9 m. Jika taman tersebut akan diganti menjadi bentuk persegi dengan luas yang sama, berapakah panjang sisi persegi tersebut? ${trans('A garden is rectangular with a length of 16 m and a width of 9 m. If the garden is to be changed to a square shape with the same area, what is the side length of the square?')}`, opts: ["10 m", "11 m", "12 m", "13 m", "14 m"], a: "12 m", exp: `Luas awal = $16 \\times 9 = 144$ m². Sisi persegi = $\\sqrt{144} = 12$ m. ${trans('Initial area = $16 \\times 9 = 144$ m². Side of square = $\\sqrt{144} = 12$ m.')}` },
+                { type: 'task', q: `Andi memiliki dua buah lembar kain persegi. Kain pertama luasnya 49 cm². Kain kedua memiliki sisi 2 kali lipat sisi kain pertama. Berapakah luas kain kedua? ${trans('Andi has two pieces of square cloth. The first cloth has an area of 49 cm². The second cloth has a side 2 times the side of the first cloth. What is the area of the second cloth?')}`, opts: ["98 cm²", "100 cm²", "196 cm²", "144 cm²", "256 cm²"], a: "196 cm²", exp: `Sisi kain pertama = $\\sqrt{49} = 7$ cm. Sisi kain kedua = $2 \\times 7 = 14$ cm. Luas kain kedua = $14 \\times 14 = 196$ cm². ${trans('First cloth side = $\\sqrt{49} = 7$ cm. Second cloth side = $2 \\times 7 = 14$ cm. Second cloth area = $14 \\times 14 = 196$ cm².')}` },
+                { type: 'task', q: `Sebuah kotak kubus memiliki volume 64 dm³. Berapakah luas salah satu sisi kubus tersebut? ${trans('A cube box has a volume of 64 dm³. What is the area of one side of the cube?')}`, opts: ["8 dm²", "12 dm²", "16 dm²", "20 dm²", "24 dm²"], a: "16 dm²", exp: `Panjang rusuk (sisi) kubus = $\\sqrt[3]{64} = 4$ dm. (Karena $4 \\times 4 \\times 4 = 64$). Luas satu sisi = $4 \\times 4 = 16$ dm². ${trans('Edge length of cube = $\\sqrt[3]{64} = 4$ dm. (Because $4 \\times 4 \\times 4 = 64$). Area of one side = $4 \\times 4 = 16$ dm².')}` },
+                { type: 'theory', icon: 'square', text: `<h3>Keliling dan Akar (Perimeter and Roots)</h3><p>Keliling persegi adalah $4 \\times s$. Jika kita tahu kelilingnya, kita bisa mencari panjang sisi, lalu mencari luasnya dengan mengkuadratkan sisi tersebut. ${trans('The perimeter of a square is $4 \\times s$. If we know the perimeter, we can find the side length, then find the area by squaring that side.')}` },
+                { type: 'task', q: `Keliling sebuah taman berbentuk persegi adalah 52 meter. Berapakah luas taman tersebut? ${trans('The perimeter of a square-shaped garden is 52 meters. What is the area of the garden?')}`, opts: ["100 m²", "121 m²", "144 m²", "169 m²", "196 m²"], a: "169 m²", exp: `Sisi = $52 / 4 = 13$ m. Luas = $13 \\times 13 = 169$ m². ${trans('Side = $52 / 4 = 13$ m. Area = $13 \\times 13 = 169$ m².')}` },
+                { type: 'task', q: `Sebuah pengrajin membuat bingkai foto kayu berbentuk persegi. Ia menggunakan kayu dengan total panjang 48 cm untuk membuat bingkai tersebut (keliling). Berapakah panjang sisi kaca foto yang dibutuhkan? ${trans('A craftsman makes a square wooden photo frame. He uses wood with a total length of 48 cm to make the frame (perimeter). What is the side length of the photo glass needed?')}`, opts: ["8 cm", "10 cm", "12 cm", "14 cm", "16 cm"], a: "12 cm", exp: `Sisi = $Keliling / 4 = 48 / 4 = 12$ cm. ${trans('Side = Perimeter / 4 = $48 / 4 = 12$ cm.')}` },
+                { type: 'task', q: `Sebidang tanah berbentuk persegi memiliki keliling 80 m. Tanah tersebut akan dipasang rumput sintetis. Berapakah luas rumput sintetis yang dibutuhkan untuk menutupi seluruh permukaan tanah? ${trans('A square piece of land has a perimeter of 80 m. Artificial grass will be installed on the land. What is the area of artificial grass needed to cover the entire land surface?')}`, opts: ["200 m²", "300 m²", "400 m²", "500 m²", "640 m²"], a: "400 m²", exp: `Sisi = $80 / 4 = 20$ m. Luas = $20 \\times 20 = 400$ m². ${trans('Side = $80 / 4 = 20$ m. Area = $20 \\times 20 = 400$ m².')}` },
+                { type: 'task', q: `Ibu Dewi ingin membuat taplak meja berbentuk persegi. Jika ibu Dewi membeli renda sepanjang 100 cm untuk dijahit pada tepi taplak meja (keliling), berapakah luas taplak meja yang akan dibuat? ${trans('Mrs. Dewi wants to make a square tablecloth. If she buys 100 cm of lace to be sewn on the edge of the tablecloth (perimeter), what is the area of the tablecloth that will be made?')}`, opts: ["425 cm²", "525 cm²", "625 cm²", "725 cm²", "750 cm²"], a: "625 cm²", exp: `Sisi = $100 / 4 = 25$ cm. Luas = $25 \\times 25 = 625$ cm². ${trans('Side = $100 / 4 = 25$ cm. Area = $25 \\times 25 = 625$ cm².')}` }
+            ],
+            sec5: [ // Guided Practice (13 Halaman)
+                { type: 'theory', icon: 'square', text: `<h3>Langkah-Langkah Menyelesaikan Soal Akar (Steps to Solve Root Problems)</h3><p>Dalam menyelesaikan soal cerita yang melibatkan akar, ikuti langkah berikut: <br>1. Identifikasi apa yang diketahui (luas, keliling, dll). <br>2. Identifikasi apa yang ditanyakan. <br>3. Gunakan rumus yang sesuai. <br>4. Eksekusi operasi matematika (perkalian atau akar). <br>5. Tarik kesimpulan. ${trans('In solving word problems involving roots, follow these steps: 1. Identify what is known (area, perimeter, etc). 2. Identify what is asked. 3. Use the appropriate formula. 4. Execute mathematical operations (multiplication or root). 5. Draw conclusions.')}` },
+                { type: 'task', q: `Sebuah taman berbentuk persegi memiliki luas 256 m². Taman tersebut akan dipasang pagar di sekelilingnya. Berapa panjang total pagar yang dibutuhkan? ${trans('A square-shaped garden has an area of 256 m². A fence will be installed around it. What is the total length of the fence needed?')}`, opts: ["16 m", "32 m", "64 m", "128 m", "256 m"], a: "64 m", exp: `Sisi taman = $\\sqrt{256} = 16$ m. Keliling (total pagar) = $4 \\times 16 = 64$ m. ${trans('Garden side = $\\sqrt{256} = 16$ m. Perimeter (total fence) = $4 \\times 16 = 64$ m.')}` },
+                { type: 'task', q: `Sebuah papan catur memiliki luas 576 cm². Papan catur tersebut terdiri dari 64 kotak kecil berbentuk persegi yang sama besar. Berapakah panjang sisi satu kotak kecil? ${trans('A chessboard has an area of 576 cm². The chessboard consists of 64 small square boxes of the same size. What is the side length of one small box?')}`, opts: ["2 cm", "3 cm", "4 cm", "5 cm", "6 cm"], a: "3 cm", exp: `Luas satu kotak = $576 / 64 = 9$ cm². Panjang sisi = $\\sqrt{9} = 3$ cm. ${trans('Area of one box = $576 / 64 = 9$ cm². Side length = $\\sqrt{9} = 3$ cm.')}` },
+                { type: 'task', q: `Sebuah lemari kaca berbentuk kubus memiliki volume 125 dm³. Berapakah luas salah satu sisi kaca lemari tersebut? ${trans('A glass cabinet shaped like a cube has a volume of 125 dm³. What is the area of one side of the cabinet glass?')}`, opts: ["5 dm²", "10 dm²", "15 dm²", "20 dm²", "25 dm²"], a: "25 dm²", exp: `Rusuk kubus = $\\sqrt[3]{125} = 5$ dm. Luas sisi = $5 \\times 5 = 25$ dm². ${trans('Cube edge = $\\sqrt[3]{125} = 5$ dm. Side area = $5 \\times 5 = 25$ dm².')}` },
+                { type: 'theory', icon: 'tree', text: `<h3>Memfaktorkan Bilangan Besar (Factoring Large Numbers)</h3><p>Untuk mencari akar bilangan yang tidak hafal di luar kepala, gunakan faktorisasi. Misalnya $\\sqrt{900}$. Kita tahu $900 = 9 \\times 100$. Maka $\\sqrt{900} = \\sqrt{9} \\times \\sqrt{100} = 3 \\times 10 = 30$. ${trans('To find the root of a number not memorized, use factorization. For example, $\\sqrt{900}$. We know $900 = 9 \\times 100$. Then $\\sqrt{900} = \\sqrt{9} \\times \\sqrt{100} = 3 \\times 10 = 30$.')}` },
+                { type: 'task', q: `Sebuah pabrik kertas memproduksi kertas foto berbentuk persegi dengan luas 900 cm². Berapakah panjang sisi kertas foto tersebut? ${trans('A paper factory produces square-shaped photo paper with an area of 900 cm². What is the side length of the photo paper?')}`, opts: ["20 cm", "30 cm", "40 cm", "300 cm", "450 cm"], a: "30 cm", exp: `$\\sqrt{900} = \\sqrt{9 \\times 100} = 3 \\times 10 = 30$ cm. ${trans('$\\sqrt{900} = \\sqrt{9 \\times 100} = 3 \\times 10 = 30$ cm.')}` },
+                { type: 'task', q: `Sebidang tanah berbentuk persegi memiliki luas 1.600 m². Tanah ini akan dibagi menjadi 4 bagian sama besar yang masing-masing berbentuk persegi. Berapakah panjang sisi setiap bagian tanah? ${trans('A square piece of land has an area of 1,600 m². This land will be divided into 4 equal parts, each square-shaped. What is the side length of each part of the land?')}`, opts: ["10 m", "15 m", "20 m", "25 m", "40 m"], a: "20 m", exp: `Cara 1: Luas per bagian = $1600 / 4 = 400$ m². Sisi = $\\sqrt{400} = 20$ m. <br>Cara 2: Sisi tanah awal = $\\sqrt{1600} = 40$ m. Dibagi 4 jadi 2 bagian tiap sisi, sehingga sisi kecil = $40 / 2 = 20$ m. ${trans('Method 1: Area per part = $1600 / 4 = 400$ m². Side = $\\sqrt{400} = 20$ m. Method 2: Initial land side = $\\sqrt{1600} = 40$ m. Divided by 4 means 2 parts per side, so small side = $40 / 2 = 20$ m.')}` },
+                { type: 'task', q: `Hasil dari $\\sqrt{625}$ adalah... ${trans('The result of $\\sqrt{625}$ is...')}`, opts: ["15", "20", "25", "30", "35"], a: "25", exp: `$625 = 25 \\times 25$, jadi $\\sqrt{625} = 25$. Bisa juga $\\sqrt{625} = \\sqrt{25 \\times 25} = 25$. ${trans('$625 = 25 \\times 25$, so $\\sqrt{625} = 25$.')}` },
+                { type: 'theory', icon: 'root', text: `<h3>Estimasi Akar untuk Keperluan Praktis (Estimating Roots for Practical Purposes)</h3><p>Terkadang kita tidak membutuhkan angka yang persis, melainkan hanya estimasi. Misalnya, jika kita butuh akar dari 90, kita tahu itu mendekati 9 atau 10. ${trans('Sometimes we do not need an exact number, but only an estimate. For example, if we need the root of 90, we know it is close to 9 or 10.')}` },
+                { type: 'task', q: `Seorang tukang kebun ingin membuat kebun sayur berbentuk persegi. Ia memiliki lahan kosong yang bisa menampung sekitar 90 batang sayur. Jika sayur ditanam membentuk persegi, berapakah jumlah sayur per sisi yang paling mendekati? ${trans('A gardener wants to make a square vegetable garden. He has empty land that can hold about 90 vegetables. If vegetables are planted forming a square, what is the closest number of vegetables per side?')}`, opts: ["7", "8", "9", "10", "11"], a: "9", exp: `Kita cari kuadrat terdekat dengan 90. $9^2 = 81$ dan $10^2 = 100$. 81 lebih dekat ke 90 (selisih 9) dibanding 100 (selisih 10). Jadi estimasi 9 sayur per sisi. ${trans('We find the square closest to 90. $9^2 = 81$ and $10^2 = 100$. 81 is closer to 90 (difference 9) than 100 (difference 10). So estimate 9 vegetables per side.')}` },
+                { type: 'task', q: `Jika $\\sqrt{x}$ berada di antara 14 dan 15, manakah yang mungkin merupakan nilai $x$? ${trans('If $\\sqrt{x}$ is between 14 and 15, which of the following could be the value of $x$?')}`, opts: ["150", "175", "200", "225", "250"], a: "200", exp: `$14^2 = 196$ dan $15^2 = 225$. Nilai $x$ harus di antara 196 dan 225. Pilihan yang memenuhi adalah 200. ${trans('$14^2 = 196$ and $15^2 = 225$. The value of $x$ must be between 196 and 225. The option that fits is 200.')}` },
+                { type: 'task', q: `Sebuah perusahaan ingin membeli lahan untuk dibangun gudang persegi. Lahan yang tersedia memiliki luas sekitar 110 m². Jika perusahaan membutuhkan lahan dengan ukuran sisi bilangan bulat, berapakah luas lahan maksimal yang bisa mereka beli? ${trans('A company wants to buy land to build a square warehouse. The available land has an area of about 110 m². If the company needs land with an integer side length, what is the maximum land area they can buy?')}`, opts: ["81 m²", "100 m²", "121 m²", "144 m²", "169 m²"], a: "100 m²", exp: `Sisi bulat terdekat yang tidak melebihi 110 adalah 10 (karena $10^2 = 100$). $11^2 = 121$ (melebihi 110). Jadi luas maksimalnya 100 m². ${trans('The closest integer side not exceeding 110 is 10 (because $10^2 = 100$). $11^2 = 121$ (exceeds 110). So the maximum area is 100 m².')}` },
+                { type: 'task', q: `Ibu Ani membuat taplak meja berbentuk persegi. Jumlah benang yang ia miliki cukup untuk membuat taplak meja dengan luas antara 80 cm² sampai 120 cm². Jika ibu Ani ingin membuat taplak meja dengan sisi bilangan bulat, berapakah panjang sisi taplak meja yang mungkin ia buat? ${trans('Mrs. Ani makes a square tablecloth. The amount of thread she has is enough to make a tablecloth with an area of 80 cm² to 120 cm². If Mrs. Ani wants to make a tablecloth with an integer side, what is the side length of the tablecloth she can make?')}`, opts: ["8 cm", "9 cm", "10 cm", "11 cm", "12 cm"], a: "10 cm", exp: `$9^2 = 81$ (masuk rentang), $10^2 = 100$ (masuk rentang), $11^2 = 121$ (sedikit di atas 120). Jadi kemungkinan sisi yang dibuat adalah 9 cm atau 10 cm. Dari opsi, 10 cm adalah jawaban yang tepat. ${trans('$9^2 = 81$ (in range), $10^2 = 100$ (in range), $11^2 = 121$ (slightly above 120). So possible sides are 9 cm or 10 cm. From the options, 10 cm is the correct answer.')}` }
+            ],
+            sec6: [ // Independent Practice (13 Halaman)
+                { type: 'theory', icon: 'inverse', text: `<h3>Latihan Mandiri (Independent Practice)</h3><p>Sekarang saatnya kamu berlatih secara mandiri! Kerjakan soal-soal berikut dengan teliti. Gunakan kalkulator jika diperlukan untuk memfaktorkan, atau gunakan ingatanmu tentang bilangan kuadrat 1 sampai 20. ${trans('Now it is time for you to practice independently! Work on the following questions carefully. Use a calculator if needed to factor, or use your memory of square numbers 1 to 20.')}` },
+                { type: 'task', q: `Sebuah kolam ikan berbentuk persegi memiliki luas 484 m². Berapakah panjang sisi kolam ikan tersebut? ${trans('A square-shaped fish pond has an area of 484 m². What is the side length of the fish pond?')}`, opts: ["20 m", "21 m", "22 m", "23 m", "24 m"], a: "22 m", exp: `Kita cari bilangan yang dikalikan dirinya sendiri menghasilkan 484. $22 \\times 22 = 484$. Jadi $\\sqrt{484} = 22$. ${trans('We look for a number multiplied by itself resulting in 484. $22 \\times 22 = 484$. So $\\sqrt{484} = 22$.')}` },
+                { type: 'task', q: `Pak Budi memagari kebun stroberinya yang berbentuk persegi. Jika panjang pagar total (keliling) adalah 116 meter, berapakah luas kebun stroberi Pak Budi? ${trans('Mr. Budi fences his square-shaped strawberry garden. If the total fence length (perimeter) is 116 meters, what is the area of Mr. Budi\'s strawberry garden?')}`, opts: ["841 m²", "784 m²", "729 m²", "900 m²", "676 m²"], a: "841 m²", exp: `Sisi = $116 / 4 = 29$ m. Luas = $29 \\times 29 = 841$ m². ${trans('Side = $116 / 4 = 29$ m. Area = $29 \\times 29 = 841$ m².')}` },
+                { type: 'task', q: `Sebuah taman bermain kincir ria memiliki lahan parkir berbentuk persegi panjang dengan panjang 36 m dan lebar 25 m. Lahan parkir tersebut akan diubah bentuknya menjadi persegi dengan luas yang sama. Berapakah panjang sisi lahan parkir yang baru? ${trans('A amusement park has a rectangular parking lot with a length of 36 m and a width of 25 m. The parking lot will be changed to a square shape with the same area. What is the side length of the new parking lot?')}`, opts: ["28 m", "29 m", "30 m", "31 m", "32 m"], a: "30 m", exp: `Luas awal = $36 \\times 25 = 900$ m². Sisi persegi baru = $\\sqrt{900} = 30$ m. ${trans('Initial area = $36 \\times 25 = 900$ m². New square side = $\\sqrt{900} = 30$ m.')}` },
+                { type: 'theory', icon: 'tile', text: `<h3>Soal Cerita Multi-Langkah (Multi-Step Word Problems)</h3><p>Beberapa soal memerlukan lebih dari satu langkah perhitungan. Baca soal dengan saksama, catat informasi yang ada, dan pikirkan urutan operasi yang benar (apakah harus mengalikan dulu atau mencari akar dulu). ${trans('Some questions require more than one calculation step. Read the question carefully, note the information provided, and think about the correct order of operations (whether to multiply first or find the root first).')}` },
+                { type: 'task', q: `Sebuah toko roti membuat loyang kue berbentuk persegi. Loyang pertama memiliki sisi 12 cm. Loyang kedua memiliki luas 4 kali luas loyang pertama. Berapakah panjang sisi loyang kedua? ${trans('A bakery makes square cake pans. The first pan has a side of 12 cm. The second pan has an area 4 times the area of the first pan. What is the side length of the second pan?')}`, opts: ["16 cm", "20 cm", "24 cm", "28 cm", "48 cm"], a: "24 cm", exp: `Luas loyang 1 = $12 \\times 12 = 144$ cm². Luas loyang 2 = $4 \\times 144 = 576$ cm². Sisi loyang 2 = $\\sqrt{576} = 24$ cm. ${trans('Area of pan 1 = $12 \\times 12 = 144$ cm². Area of pan 2 = $4 \\times 144 = 576$ cm². Side of pan 2 = $\\sqrt{576} = 24$ cm.')}` },
+                { type: 'task', q: `Andi memiliki keramik lantai berbentuk persegi dengan sisi 15 cm. Ia ingin menutupi lantai kamar mandi yang luasnya 9 m² dengan keramik tersebut. Berapa buah keramik yang dibutuhkan Andi? (Ingat: 1 m² = 10.000 cm²). ${trans('Andi has square floor tiles with a side of 15 cm. He wants to cover a bathroom floor with an area of 9 m² with these tiles. How many tiles does Andi need? (Remember: 1 m² = 10,000 cm²).')}`, opts: ["200", "300", "400", "500", "600"], a: "400", exp: `Luas 1 keramik = $15 \\times 15 = 225$ cm². Total luas lantai = $9 \\times 10.000 = 90.000$ cm². Jumlah keramik = $90.000 / 225 = 400$ buah. ${trans('Area of 1 tile = $15 \\times 15 = 225$ cm². Total floor area = $9 \\times 10.000 = 90.000$ cm². Number of tiles = $90.000 / 225 = 400$ pieces.')}` },
+                { type: 'task', q: `Sebuah foto berbentuk persegi dengan sisi 20 cm ditempel pada karton persegi. Jika sisa karton di luar foto memiliki lebar 5 cm di setiap sisi, berapakah luas karton tersebut? ${trans('A square photo with a side of 20 cm is pasted on a square cardboard. If the remaining cardboard outside the photo has a width of 5 cm on each side, what is the area of the cardboard?')}`, opts: ["400 cm²", "600 cm²", "800 cm²", "900 cm²", "1000 cm²"], a: "900 cm²", exp: `Sisi karton = sisi foto + 2 \\times lebar sisa = $20 + 2(5) = 30$ cm. Luas karton = $30 \\times 30 = 900$ cm². ${trans('Cardboard side = photo side + 2 x remaining width = $20 + 2(5) = 30$ cm. Cardboard area = $30 \\times 30 = 900$ cm².')}` },
+                { type: 'theory', icon: 'garden', text: `<h3>Akar Pangkat Tiga (Cube Roots)</h3><p>Selain akar kuadrat, ada juga akar pangkat tiga (cube root). Dilambangkan dengan $\\sqrt[3]{x}$. Ini adalah kebalikan dari pangkat tiga. Jika $x^3 = y$, maka $\\sqrt[3]{y} = x$. Contoh: $\\sqrt[3]{27} = 3$ karena $3 \\times 3 \\times 3 = 27$. ${trans('Besides square roots, there are also cube roots. Denoted by $\\sqrt[3]{x}$. This is the inverse of the cube. If $x^3 = y$, then $\\sqrt[3]{y} = x$. Example: $\\sqrt[3]{27} = 3$ because $3 \\times 3 \\times 3 = 27$.')}` },
+                { type: 'task', q: `Sebuah bak mandi berbentuk kubus memiliki volume 343 liter. (1 liter = 1 dm³). Berapakah panjang rusuk bak mandi tersebut? ${trans('A cube-shaped bathtub has a volume of 343 liters. (1 liter = 1 dm³). What is the edge length of the bathtub?')}`, opts: ["5 dm", "6 dm", "7 dm", "8 dm", "9 dm"], a: "7 dm", exp: `Volume = 343 dm³. Rusuk = $\\sqrt[3]{343} = 7$ dm, karena $7 \\times 7 \\times 7 = 343$. ${trans('Volume = 343 dm³. Edge = $\\sqrt[3]{343} = 7$ dm, because $7 \\times 7 \\times 7 = 343$.')}` },
+                { type: 'task', q: `Sebuah kotak kado berbentuk kubus memiliki panjang rusuk 9 cm. Berapakah volume kotak kado tersebut? ${trans('A gift box shaped like a cube has an edge length of 9 cm. What is the volume of the gift box?')}`, opts: ["18 cm³", "27 cm³", "81 cm³", "729 cm³", "999 cm³"], a: "729 cm³", exp: `Volume kubus = sisi $\\times$ sisi $\\times$ sisi = $9 \\times 9 \\times 9 = 729$ cm³. ${trans('Cube volume = side x side x side = $9 \\times 9 \\times 9 = 729$ cm³.')}` },
+                { type: 'task', q: `Pak Kuli ingin membuat sebuah sumur kubus. Jika volume sumur yang dibutuhkan adalah 512 m³, berapakah luas permukaan dasar sumur tersebut? ${trans('Mr. Kuli wants to make a cube well. If the required well volume is 512 m³, what is the surface area of the well base?')}`, opts: ["8 m²", "16 m²", "32 m²", "64 m²", "128 m²"], a: "64 m²", exp: `Rusuk sumur = $\\sqrt[3]{512} = 8$ m. Luas dasar (persegi) = $8 \\times 8 = 64$ m². ${trans('Well edge = $\\sqrt[3]{512} = 8$ m. Base area (square) = $8 \\times 8 = 64$ m².')}` },
+                { type: 'task', q: `Di sebuah gudang penyimpanan, terdapat 1.728 kotak sepatu yang disusun membentuk kubus raksasa. Berapa banyak kotak sepatu yang menyusun satu sisi kubus raksasa tersebut? ${trans('In a storage warehouse, there are 1,728 shoe boxes arranged to form a giant cube. How many shoe boxes make up one side of the giant cube?')}`, opts: ["8", "10", "12", "14", "16"], a: "12", exp: `Kita cari akar pangkat 3 dari 1.728. $\\sqrt[3]{1728} = 12$, karena $12 \\times 12 \\times 12 = 1.728$. Jadi ada 12 kotak per sisi. ${trans('We find the cube root of 1,728. $\\sqrt[3]{1728} = 12$, because $12 \\times 12 \\times 12 = 1.728$. So there are 12 boxes per side.')}` }
+            ],
+            task1: [
+                { type: 'task', q: `Sebuah taman berbentuk persegi memiliki luas 225 m². Berapakah panjang sisi taman tersebut? ${trans('A square-shaped garden has an area of 225 m². What is the side length of the garden?')}`, opts: ["12 m", "13 m", "14 m", "15 m", "16 m"], a: "15 m", exp: `Panjang sisi = $\\sqrt{225} = 15$ m, karena $15 \\times 15 = 225$. ${trans('Side length = $\\sqrt{225} = 15$ m, because $15 \\times 15 = 225$.')}` },
+                { type: 'task', q: `Keliling sebuah buku tulis yang berbentuk persegi adalah 44 cm. Berapakah luas buku tulis tersebut? ${trans('The perimeter of a square-shaped notebook is 44 cm. What is the area of the notebook?')}`, opts: ["100 cm²", "110 cm²", "121 cm²", "132 cm²", "144 cm²"], a: "121 cm²", exp: `Sisi = $44 / 4 = 11$ cm. Luas = $11 \\times 11 = 121$ cm². ${trans('Side = $44 / 4 = 11$ cm. Area = $11 \\times 11 = 121$ cm².')}` },
+                { type: 'task', q: `Hasil dari $14^2$ adalah... ${trans('The result of $14^2$ is...')}`, opts: ["116", "156", "196", "216", "256"], a: "196", exp: `$14 \\times 14 = 196$. ${trans('$14 \\times 14 = 196$.')}` },
+                { type: 'task', q: `Sebuah kotak penyimpanan berbentuk persegi memiliki luas 81 dm². Jika panjang sisi kotak tersebut dikalikan 2, berapakah luas kotak yang baru? ${trans('A square-shaped storage box has an area of 81 dm². If the side length of the box is multiplied by 2, what is the area of the new box?')}`, opts: ["162 dm²", "243 dm²", "289 dm²", "324 dm²", "400 dm²"], a: "324 dm²", exp: `Sisi awal = $\\sqrt{81} = 9$ dm. Sisi baru = $9 \\times 2 = 18$ dm. Luas baru = $18 \\times 18 = 324$ dm². ${trans('Initial side = $\\sqrt{81} = 9$ dm. New side = $9 \\times 2 = 18$ dm. New area = $18 \\times 18 = 324$ dm².')}` },
+                { type: 'task', q: `Sebuah meja makan berbentuk persegi memiliki keliling 32 meter. Berapakah luas meja makan tersebut? ${trans('A square-shaped dining table has a perimeter of 32 meters. What is the area of the dining table?')}`, opts: ["16 m²", "36 m²", "49 m²", "64 m²", "81 m²"], a: "64 m²", exp: `Sisi = $32 / 4 = 8$ m. Luas = $8 \\times 8 = 64$ m². ${trans('Side = $32 / 4 = 8$ m. Area = $8 \\times 8 = 64$ m².')}` },
+                { type: 'task', q: `Sebuah kubus mainan memiliki volume 27 cm³. Berapakah panjang rusuk kubus mainan tersebut? ${trans('A toy cube has a volume of 27 cm³. What is the edge length of the toy cube?')}`, opts: ["2 cm", "3 cm", "4 cm", "5 cm", "9 cm"], a: "3 cm", exp: `Panjang rusuk = $\\sqrt[3]{27} = 3$ cm, karena $3 \\times 3 \\times 3 = 27$. ${trans('Edge length = $\\sqrt[3]{27} = 3$ cm, because $3 \\times 3 \\times 3 = 27$.')}` },
+                { type: 'task', q: `Sebidang tanah berbentuk persegi memiliki luas 400 m². Berapakah panjang pagar yang mengelilingi tanah tersebut? ${trans('A square piece of land has an area of 400 m². What is the length of the fence surrounding the land?')}`, opts: ["40 m", "60 m", "80 m", "100 m", "120 m"], a: "80 m", exp: `Sisi = $\\sqrt{400} = 20$ m. Keliling (pagar) = $4 \\times 20 = 80$ m. ${trans('Side = $\\sqrt{400} = 20$ m. Perimeter (fence) = $4 \\times 20 = 80$ m.')}` },
+                { type: 'task', q: `Di sebuah gudang arsip, terdapat 13 rak buku. Setiap rak berisi 13 tumpukan kertas. Berapa banyak tumpukan kertas yang ada di gudang tersebut? ${trans('In an archive warehouse, there are 13 bookshelves. Each shelf contains 13 stacks of paper. How many stacks of paper are in the warehouse?')}`, opts: ["26", "143", "156", "169", "196"], a: "169", exp: `Total tumpukan = $13 \\times 13 = 169$. ${trans('Total stacks = $13 \\times 13 = 169$.')}` },
+                { type: 'task', q: `Sebuah ubin lantai memiliki luas 49 cm². Jika 4 ubin disusun membentuk persegi besar, berapakah luas persegi besar tersebut? ${trans('A floor tile has an area of 49 cm². If 4 tiles are arranged to form a large square, what is the area of the large square?')}`, opts: ["100 cm²", "144 cm²", "169 cm²", "196 cm²", "225 cm²"], a: "196 cm²", exp: `Sisi 1 ubin = $\\sqrt{49} = 7$ cm. Susunan 4 ubin (2x2) memiliki sisi $7 \\times 2 = 14$ cm. Luas besar = $14 \\times 14 = 196$ cm². Atau cukup $49 \\times 4 = 196$ cm². ${trans('Side of 1 tile = $\\sqrt{49} = 7$ cm. Arrangement of 4 tiles (2x2) has side $7 \\times 2 = 14$ cm. Large area = $14 \\times 14 = 196$ cm². Or simply $49 \\times 4 = 196$ cm².')}` },
+                { type: 'task', q: `Di antara bilangan bulat berapakah nilai $\\sqrt{50}$ berada? ${trans('Between which whole numbers does the value of $\\sqrt{50}$ lie?')}`, opts: ["5 dan 6", "6 dan 7", "7 dan 8", "8 dan 9", "9 dan 10"], a: "7 dan 8", exp: `Karena $\\sqrt{49} = 7$ dan $\\sqrt{64} = 8$, maka $\\sqrt{50}$ berada di antara 7 dan 8. ${trans('Because $\\sqrt{49} = 7$ and $\\sqrt{64} = 8$, then $\\sqrt{50}$ is between 7 and 8.')}` }
+            ],
+            task2: [
+                { type: 'task', q: `Sebuah akuarium berbentuk kubus memiliki panjang rusuk 6 dm. Berapakah volume air maksimal yang bisa ditampung akuarium tersebut? ${trans('A cube-shaped aquarium has an edge length of 6 dm. What is the maximum volume of water the aquarium can hold?')}`, opts: ["12 dm³", "18 dm³", "24 dm³", "36 dm³", "216 dm³"], a: "216 dm³", exp: `Volume kubus = sisi $\\times$ sisi $\\times$ sisi = $6 \\times 6 \\times 6 = 216$ dm³. ${trans('Cube volume = side x side x side = $6 \\times 6 \\times 6 = 216$ dm³.')}` },
+                { type: 'task', q: `Sebuah kotak hadiah berbentuk kubus memiliki volume 125 cm³. Berapakah luas kertas kado minimal yang dibutuhkan untuk membungkus seluruh permukaan kotak tersebut? ${trans('A gift box shaped like a cube has a volume of 125 cm³. What is the minimum wrapping paper area needed to cover the entire surface of the box?')}`, opts: ["25 cm²", "50 cm²", "100 cm²", "150 cm²", "300 cm²"], a: "150 cm²", exp: `Rusuk = $\\sqrt[3]{125} = 5$ cm. Luas permukaan kubus = $6 \\times (sisi \\times sisi) = 6 \\times (5 \\times 5) = 6 \\times 25 = 150$ cm². ${trans('Edge = $\\sqrt[3]{125} = 5$ cm. Cube surface area = $6 \\times (sisi \\times sisi) = 6 \\times (5 \\times 5) = 6 \\times 25 = 150$ cm².')}` },
+                { type: 'task', q: `Sebuah jendela kaca berbentuk persegi memiliki keliling 100 cm. Berapakah luas kaca jendela tersebut? ${trans('A square glass window has a perimeter of 100 cm. What is the area of the window glass?')}`, opts: ["250 cm²", "400 cm²", "625 cm²", "1000 cm²", "2500 cm²"], a: "625 cm²", exp: `Sisi = $100 / 4 = 25$ cm. Luas = $25 \\times 25 = 625$ cm². ${trans('Side = $100 / 4 = 25$ cm. Area = $25 \\times 25 = 625$ cm².')}` },
+                { type: 'task', q: `Sebidang lapangan sepak bola mini berbentuk persegi memiliki luas 144 m². Berapakah keliling lapangan tersebut? ${trans('A mini football field square-shaped has an area of 144 m². What is the perimeter of the field?')}`, opts: ["36 m", "48 m", "60 m", "72 m", "144 m"], a: "48 m", exp: `Sisi = $\\sqrt{144} = 12$ m. Keliling = $4 \\times 12 = 48$ m. ${trans('Side = $\\sqrt{144} = 12$ m. Perimeter = $4 \\times 12 = 48$ m.')}` },
+                { type: 'task', q: `Sebuah taman berbentuk persegi panjang berukuran 18 m x 8 m. Taman tersebut akan diubah bentuknya menjadi persegi dengan luas yang sama. Berapakah panjang sisi taman yang baru? ${trans('A rectangular garden measures 18 m x 8 m. The garden will be changed to a square shape with the same area. What is the side length of the new garden?')}`, opts: ["10 m", "11 m", "12 m", "13 m", "14 m"], a: "12 m", exp: `Luas awal = $18 \\times 8 = 144$ m². Sisi persegi baru = $\\sqrt{144} = 12$ m. ${trans('Initial area = $18 \\times 8 = 144$ m². New square side = $\\sqrt{144} = 12$ m.')}` },
+                { type: 'task', q: `Sebuah lemari es kubus memiliki volume 64 liter. (1 liter = 1 dm³). Berapakah luas alas lemari es tersebut? ${trans('A cube refrigerator has a volume of 64 liters. (1 liter = 1 dm³). What is the base area of the refrigerator?')}`, opts: ["8 dm²", "16 dm²", "24 dm²", "32 dm²", "64 dm²"], a: "16 dm²", exp: `Volume = 64 dm³. Rusuk = $\\sqrt[3]{64} = 4$ dm. Luas alas (persegi) = $4 \\times 4 = 16$ dm². ${trans('Volume = 64 dm³. Edge = $\\sqrt[3]{64} = 4$ dm. Base area (square) = $4 \\times 4 = 16$ dm².')}` },
+                { type: 'task', q: `Andi memiliki kebun berbentuk persegi dengan sisi 10 m. Ia memperluas kebunnya sehingga luasnya menjadi 4 kali lipat semula. Berapakah panjang sisi kebun Andi sekarang? ${trans('Andi has a square-shaped garden with a side of 10 m. He expands the garden so its area becomes 4 times the original. What is the side length of Andi\'s garden now?')}`, opts: ["14 m", "16 m", "20 m", "24 m", "40 m"], a: "20 m", exp: `Luas awal = $10 \\times 10 = 100$ m². Luas baru = $4 \\times 100 = 400$ m². Sisi baru = $\\sqrt{400} = 20$ m. ${trans('Initial area = $10 \\times 10 = 100$ m². New area = $4 \\times 100 = 400$ m². New side = $\\sqrt{400} = 20$ m.')}` },
+                { type: 'task', q: `Sebuah truk pengangkut air membawa 15 tangki air. Setiap tangki berisi 15 liter. Berapa total liter air yang dibawa truk tersebut? ${trans('A water tanker truck carries 15 water tanks. Each tank contains 15 liters. What is the total liters of water carried by the truck?')}`, opts: ["30", "125", "150", "225", "250"], a: "225", exp: `Total air = $15 \\times 15 = 225$ liter. ${trans('Total water = $15 \\times 15 = 225$ liters.')}` },
+                { type: 'task', q: `Di antara bilangan bulat berapakah nilai $\\sqrt{110}$ berada? ${trans('Between which whole numbers does the value of $\\sqrt{110}$ lie?')}`, opts: ["8 dan 9", "9 dan 10", "10 dan 11", "11 dan 12", "12 dan 13"], a: "10 dan 11", exp: `Karena $100 < 110 < 121$, maka $\\sqrt{100} < \\sqrt{110} < \\sqrt{121}$, sehingga $10 < \\sqrt{110} < 11$. ${trans('Because $100 < 110 < 121$, then $\\sqrt{100} < \\sqrt{110} < \\sqrt{121}$, so $10 < \\sqrt{110} < 11$.')}` }
+            ],
+            task3: [
+                { type: 'task', q: `Sebuah ruang kelas berbentuk persegi. Jika luas ruang kelas tersebut adalah $x^2$ dan $x = 17$, berapakah luas ruang kelas tersebut? ${trans('A classroom is square-shaped. If the area of the classroom is $x^2$ and $x = 17$, what is the area of the classroom?')}`, opts: ["221 m²", "246 m²", "272 m²", "289 m²", "324 m²"], a: "289 m²", exp: `Luas = $x^2 = 17^2 = 17 \\times 17 = 289$ m². ${trans('Area = $x^2 = 17^2 = 17 \\times 17 = 289$ m².')}` },
+                { type: 'task', q: `Sebidang tanah berbentuk persegi memiliki luas $y$ m². Jika $y = 256$, berapakah panjang sisi tanah tersebut? ${trans('A square piece of land has an area of $y$ m². If $y = 256$, what is the side length of the land?')}`, opts: ["12 m", "13 m", "14 m", "15 m", "16 m"], a: "16 m", exp: `Sisi = $\\sqrt{y} = \\sqrt{256} = 16$ m. ${trans('Side = $\\sqrt{y} = \\sqrt{256} = 16$ m.')}` },
+                { type: 'task', q: `Sebuah kardus berbentuk kubus memiliki volume $s^3$ cm³. Jika $s = 8$, berapakah volume kardus tersebut? ${trans('A cardboard box shaped like a cube has a volume of $s^3$ cm³. If $s = 8$, what is the volume of the box?')}`, opts: ["64 cm³", "256 cm³", "512 cm³", "729 cm³", "1000 cm³"], a: "512 cm³", exp: `Volume = $s^3 = 8^3 = 8 \\times 8 \\times 8 = 512$ cm³. ${trans('Volume = $s^3 = 8^3 = 8 \\times 8 \\times 8 = 512$ cm³.')}` },
+                { type: 'task', q: `Sebuah bak mandi berbentuk kubus memiliki volume $v$ dm³. Jika $v = 729$, berapakah panjang rusuk bak mandi tersebut? ${trans('A bathtub shaped like a cube has a volume of $v$ dm³. If $v = 729$, what is the edge length of the bathtub?')}`, opts: ["7 dm", "8 dm", "9 dm", "10 dm", "11 dm"], a: "9 dm", exp: `Rusuk = $\\sqrt[3]{v} = \\sqrt[3]{729} = 9$ dm, karena $9 \\times 9 \\times 9 = 729$. ${trans('Edge = $\\sqrt[3]{v} = \\sqrt[3]{729} = 9$ dm, because $9 \\times 9 \\times 9 = 729$.')}` },
+                { type: 'task', q: `Sebuah pagar mengelilingi kebun berbentuk persegi. Jika panjang total pagar adalah 84 meter, berapakah luas kebun tersebut? ${trans('A fence surrounds a square-shaped garden. If the total length of the fence is 84 meters, what is the area of the garden?')}`, opts: ["361 m²", "400 m²", "441 m²", "484 m²", "529 m²"], a: "441 m²", exp: `Sisi = $84 / 4 = 21$ m. Luas = $21 \\times 21 = 441$ m². ${trans('Side = $84 / 4 = 21$ m. Area = $21 \\times 21 = 441$ m².')}` },
+                { type: 'task', q: `Selembar kain berbentuk persegi memiliki luas 361 cm². Berapakah panjang sisi kain tersebut? ${trans('A piece of square cloth has an area of 361 cm². What is the side length of the cloth?')}`, opts: ["17 cm", "18 cm", "19 cm", "20 cm", "21 cm"], a: "19 cm", exp: `Karena $19 \\times 19 = 361$, maka $\\sqrt{361} = 19$ cm. ${trans('Because $19 \\times 19 = 361$, then $\\sqrt{361} = 19$ cm.')}` },
+                { type: 'task', q: `Sebuah meja kasir berbentuk persegi memiliki luas 324 dm². Berapakah keliling meja kasir tersebut? ${trans('A square cashier desk has an area of 324 dm². What is the perimeter of the desk?')}`, opts: ["56 dm", "64 dm", "72 dm", "80 dm", "88 dm"], a: "72 dm", exp: `Sisi = $\\sqrt{324} = 18$ dm. Keliling = $4 \\times 18 = 72$ dm. ${trans('Side = $\\sqrt{324} = 18$ dm. Perimeter = $4 \\times 18 = 72$ dm.')}` },
+                { type: 'task', q: `Sebuah wadah es batu berbentuk kubus memiliki volume 1000 cm³. Berapakah panjang rusuk wadah es batu tersebut? ${trans('An ice cube container shaped like a cube has a volume of 1000 cm³. What is the edge length of the ice container?')}`, opts: ["8 cm", "9 cm", "10 cm", "11 cm", "12 cm"], a: "10 cm", exp: `Rusuk = $\\sqrt[3]{1000} = 10$ cm, karena $10 \\times 10 \\times 10 = 1000$. ${trans('Edge = $\\sqrt[3]{1000} = 10$ cm, because $10 \\times 10 \\times 10 = 1000$.')}` },
+                { type: 'task', q: `Sebuah foto ukuran 14 cm x 14 cm ditempel pada karton. Jika foto tersebut dipotong menjadi bagian persegi kecil dengan sisi setengah dari sisi semula, berapakah luas satu foto kecil tersebut? ${trans('A 14 cm x 14 cm photo is pasted on cardboard. If the photo is cut into small square pieces with half the original side, what is the area of one small photo?')}`, opts: ["28 cm²", "36 cm²", "49 cm²", "64 cm²", "98 cm²"], a: "49 cm²", exp: `Sisi baru = $14 / 2 = 7$ cm. Luas = $7 \\times 7 = 49$ cm². ${trans('New side = $14 / 2 = 7$ cm. Area = $7 \\times 7 = 49$ cm².')}` },
+                { type: 'task', q: `Di antara bilangan bulat berapakah nilai $\\sqrt{200}$ berada? ${trans('Between which whole numbers does the value of $\\sqrt{200}$ lie?')}`, opts: ["13 dan 14", "14 dan 15", "15 dan 16", "16 dan 17", "17 dan 18"], a: "14 dan 15", exp: `Karena $14^2 = 196$ dan $15^2 = 225$, maka $\\sqrt{200}$ berada di antara 14 dan 15. ${trans('Because $14^2 = 196$ and $15^2 = 225$, then $\\sqrt{200}$ is between 14 and 15.')}` }
+            ],
+            task4: [
+                { type: 'task', q: `Sebuah ruang tamu berbentuk persegi memiliki luas 25 m². Jika harga keramik lantai adalah Rp 50.000 per m², berapakah total biaya memasang keramik di ruang tamu tersebut? ${trans('A square living room has an area of 25 m². If the floor tile price is Rp 50,000 per m², what is the total cost of installing tiles in the living room?')}`, opts: ["Rp 500.000", "Rp 750.000", "Rp 1.000.000", "Rp 1.250.000", "Rp 1.500.000"], a: "Rp 1.250.000", exp: `Luas = 25 m². Total biaya = $25 \\times 50.000 = 1.250.000$. ${trans('Area = 25 m². Total cost = $25 \\times 50.000 = 1.250.000$.')}` },
+                { type: 'task', q: `Sebuah lapangan berbentuk persegi dikelilingi tali dengan panjang total 100 m. Berapakah luas lapangan tersebut? ${trans('A square field is surrounded by a rope with a total length of 100 m. What is the area of the field?')}`, opts: ["225 m²", "400 m²", "625 m²", "750 m²", "1000 m²"], a: "625 m²", exp: `Sisi = $100 / 4 = 25$ m. Luas = $25 \\times 25 = 625$ m². ${trans('Side = $100 / 4 = 25$ m. Area = $25 \\times 25 = 625$ m².')}` },
+                { type: 'task', q: `Sebuah kotak kado berbentuk kubus memiliki volume 64 dm³. Pita akan dililitkan menyilang pada sisi-sisi atas kubus tersebut. Jika pita melilit tepat mengelilingi 4 sisi atas (membentuk persegi di atas), berapakah panjang pita yang dibutuhkan? ${trans('A gift box shaped like a cube has a volume of 64 dm³. A ribbon will be wrapped diagonally around the top sides of the cube. If the ribbon wraps exactly around 4 top sides (forming a square on top), what is the length of ribbon needed?')}`, opts: ["8 dm", "12 dm", "16 dm", "20 dm", "24 dm"], a: "16 dm", exp: `Rusuk = $\\sqrt[3]{64} = 4$ dm. Panjang pita mengelilingi 4 sisi = keliling persegi = $4 \\times 4 = 16$ dm. ${trans('Edge = $\\sqrt[3]{64} = 4$ dm. Ribbon length around 4 sides = square perimeter = $4 \\times 4 = 16$ dm.')}` },
+                { type: 'task', q: `Sebuah cermin berbentuk persegi memiliki luas 144 cm². Cermin ini dipasang bingkai kayu selebar 2 cm di setiap sisinya. Berapakah luas total cermin beserta bingkainya? ${trans('A square mirror has an area of 144 cm². This mirror is installed with a 2 cm wide wooden frame on each side. What is the total area of the mirror and frame?')}`, opts: ["196 cm²", "225 cm²", "256 cm²", "289 cm²", "324 cm²"], a: "256 cm²", exp: `Sisi cermin = $\\sqrt{144} = 12$ cm. Sisi total = $12 + 2 + 2 = 16$ cm. Luas total = $16 \\times 16 = 256$ cm². ${trans('Mirror side = $\\sqrt{144} = 12$ cm. Total side = $12 + 2 + 2 = 16$ cm. Total area = $16 \\times 16 = 256$ cm².')}` },
+                { type: 'task', q: `Pak Andi memiliki dua buah papan kayu berbentuk persegi. Papan pertama luasnya 16 m². Papan kedua luasnya 9 m². Ia menggabungkan kedua papan tersebut untuk membuat satu papan persegi yang lebih besar. Berapakah panjang sisi papan gabungan tersebut? ${trans('Mr. Andi has two square pieces of wood. The first board has an area of 16 m². The second board has an area of 9 m². He combines both boards to make one larger square board. What is the side length of the combined board?')}`, opts: ["3 m", "4 m", "5 m", "6 m", "7 m"], a: "5 m", exp: `Luas total = $16 + 9 = 25$ m². Sisi gabungan = $\\sqrt{25} = 5$ m. ${trans('Total area = $16 + 9 = 25$ m². Combined side = $\\sqrt{25} = 5$ m.')}` },
+                { type: 'task', q: `Sebuah kolam renang berbentuk persegi memiliki luas 400 m². Kolam tersebut akan dikelilingi oleh jalur jogging sekeliling kolam. Jika 1 putaran mengelilingi kolam adalah 80 m, apakah pernyataan ini benar? ${trans('A square swimming pool has an area of 400 m². The pool will be surrounded by a jogging track around it. If 1 lap around the pool is 80 m, is this statement correct?')}`, opts: ["Benar, karena sisi 20m dan keliling 80m", "Salah, karena sisinya 200m", "Salah, karena kelilingnya 100m", "Benar, karena sisinya 40m", "Tidak bisa ditentukan"], a: "Benar, karena sisi 20m dan keliling 80m", exp: `Sisi = $\\sqrt{400} = 20$ m. Keliling = $4 \\times 20 = 80$ m. Jadi pernyataan benar. ${trans('Side = $\\sqrt{400} = 20$ m. Perimeter = $4 \\times 20 = 80$ m. So the statement is correct.')}` },
+                { type: 'task', q: `Sebuah aquarium berbentuk kubus memiliki panjang rusuk 5 dm. Berapakah volume air yang dibutuhkan untuk mengisi aquarium hingga penuh? ${trans('A cube-shaped aquarium has an edge length of 5 dm. What is the volume of water needed to fill the aquarium completely?')}`, opts: ["15 dm³", "25 dm³", "75 dm³", "125 dm³", "150 dm³"], a: "125 dm³", exp: `Volume = $5 \\times 5 \\times 5 = 125$ dm³. ${trans('Volume = $5 \\times 5 \\times 5 = 125$ dm³.')}` },
+                { type: 'task', q: `Sebuah taman berbentuk persegi memiliki luas 169 m². Di tengah taman terdapat sebuah gazebo berbentuk persegi dengan luas 25 m². Berapakah luas area taman yang tidak ditutupi oleh gazebo? ${trans('A square garden has an area of 169 m². In the middle of the garden, there is a square-shaped gazebo with an area of 25 m². What is the area of the garden not covered by the gazebo?')}`, opts: ["100 m²", "120 m²", "144 m²", "150 m²", "164 m²"], a: "144 m²", exp: `Luas bebas = Luas taman - Luas gazebo = $169 - 25 = 144$ m². ${trans('Free area = Garden area - Gazebo area = $169 - 25 = 144$ m².')}` },
+                { type: 'task', q: `Sebuah buku cerita memiliki 169 halaman. Jika jumlah halaman sama dengan jumlah halaman per bab dikalikan jumlah bab, dan jumlah bab sama dengan jumlah halaman per bab, berapa banyak bab dalam buku tersebut? ${trans('A storybook has 169 pages. If the number of pages equals pages per chapter times number of chapters, and number of chapters equals pages per chapter, how many chapters are in the book?')}`, opts: ["11", "12", "13", "14", "15"], a: "13", exp: `Jumlah bab = $\\sqrt{169} = 13$. ${trans('Number of chapters = $\\sqrt{169} = 13$.')}` },
+                { type: 'task', q: `Di antara bilangan bulat berapakah nilai $\\sqrt{300}$ berada? ${trans('Between which whole numbers does the value of $\\sqrt{300}$ lie?')}`, opts: ["15 dan 16", "16 dan 17", "17 dan 18", "18 dan 19", "19 dan 20"], a: "17 dan 18", exp: `Karena $17^2 = 289$ dan $18^2 = 324$, maka $\\sqrt{300}$ berada di antara 17 dan 18. ${trans('Because $17^2 = 289$ and $18^2 = 324$, then $\\sqrt{300}$ is between 17 and 18.')}` }
+            ],
+            task5: [
+                { type: 'task', q: `Hasil dari $\\sqrt{576}$ adalah... ${trans('The result of $\\sqrt{576}$ is...')}`, opts: ["22", "23", "24", "25", "26"], a: "24", exp: `Karena $24 \\times 24 = 576$, maka $\\sqrt{576} = 24$. ${trans('Because $24 \\times 24 = 576$, then $\\sqrt{576} = 24$.')}` },
+                { type: 'task', q: `Sebuah kamar tidur berbentuk persegi memiliki keliling 120 m. Berapakah luas lantai kamar tidur tersebut? ${trans('A square bedroom has a perimeter of 120 m. What is the floor area of the bedroom?')}`, opts: ["700 m²", "800 m²", "900 m²", "1000 m²", "1100 m²"], a: "900 m²", exp: `Sisi = $120 / 4 = 30$ m. Luas = $30 \\times 30 = 900$ m². ${trans('Side = $120 / 4 = 30$ m. Area = $30 \\times 30 = 900$ m².')}` },
+                { type: 'task', q: `Sebuah tangki air berbentuk kubus memiliki volume 343 m³. Berapakah luas dasar tangki air tersebut? ${trans('A cube-shaped water tank has a volume of 343 m³. What is the base area of the water tank?')}`, opts: ["28 m²", "35 m²", "42 m²", "49 m²", "56 m²"], a: "49 m²", exp: `Rusuk = $\\sqrt[3]{343} = 7$ m. Luas dasar = $7 \\times 7 = 49$ m². ${trans('Edge = $\\sqrt[3]{343} = 7$ m. Base area = $7 \\times 7 = 49$ m².')}` },
+                { type: 'task', q: `Sebuah kubus kayu memiliki panjang rusuk 8 cm. Kayu tersebut dicat seluruh permukaannya. Berapakah luas permukaan kayu yang dicat? ${trans('A wooden cube has an edge length of 8 cm. The wood is painted on all its surfaces. What is the painted surface area of the wood?')}`, opts: ["64 cm²", "128 cm²", "256 cm²", "320 cm²", "384 cm²"], a: "384 cm²", exp: `Luas permukaan kubus = $6 \\times (sisi \\times sisi) = 6 \\times (8 \\times 8) = 6 \\times 64 = 384$ cm². ${trans('Cube surface area = $6 \\times (sisi \\times sisi) = 6 \\times (8 \\times 8) = 6 \\times 64 = 384$ cm².')}` },
+                { type: 'task', q: `Sebuah layar bioskop berbentuk persegi. Jika panjang sisi layar adalah $10$ m, berapakah keliling layar tersebut? ${trans('A cinema screen is square-shaped. If the side length of the screen is $10$ m, what is the perimeter of the screen?')}`, opts: ["20 m", "30 m", "40 m", "50 m", "100 m"], a: "40 m", exp: `Keliling = $4 \\times 10 = 40$ m. ${trans('Perimeter = $4 \\times 10 = 40$ m.')}` },
+                { type: 'task', q: `Sebuah taman berbentuk persegi memiliki sisi 25 m. Di tengahnya terdapat kolam berbentuk persegi dengan sisi 5 m. Berapakah luas taman di luar kolam? ${trans('A square garden has a side of 25 m. In the middle, there is a square pond with a side of 5 m. What is the area of the garden outside the pond?')}`, opts: ["500 m²", "575 m²", "600 m²", "625 m²", "650 m²"], a: "600 m²", exp: `Luas taman = $25 \\times 25 = 625$ m². Luas kolam = $5 \\times 5 = 25$ m². Luas taman luar = $625 - 25 = 600$ m². ${trans('Garden area = $25 \\times 25 = 625$ m². Pond area = $5 \\times 5 = 25$ m². Outer garden area = $625 - 25 = 600$ m².')}` },
+                { type: 'task', q: `Sebuah kebun berbentuk persegi panjang berukuran 24 m x 6 m. Kebun tersebut akan diubah menjadi kebun berbentuk persegi dengan luas yang sama. Berapakah panjang sisi kebun yang baru? ${trans('A garden is rectangular measuring 24 m x 6 m. The garden will be converted into a square-shaped garden with the same area. What is the side length of the new garden?')}`, opts: ["10 m", "11 m", "12 m", "13 m", "14 m"], a: "12 m", exp: `Luas awal = $24 \\times 6 = 144$ m². Sisi persegi = $\\sqrt{144} = 12$ m. ${trans('Initial area = $24 \\times 6 = 144$ m². Square side = $\\sqrt{144} = 12$ m.')}` },
+                { type: 'task', q: `Sebuah keramik lantai berbentuk persegi dengan sisi 8 cm. Jika sebuah ruangan membutuhkan 100 buah keramik, berapakah total luas lantai ruangan tersebut? ${trans('A floor tile is square with a side of 8 cm. If a room requires 100 tiles, what is the total floor area of the room?')}`, opts: ["3.200 cm²", "4.800 cm²", "6.400 cm²", "8.000 cm²", "10.000 cm²"], a: "6.400 cm²", exp: `Luas 1 keramik = $8 \\times 8 = 64$ cm². Total luas = $64 \\times 100 = 6.400$ cm². ${trans('Area of 1 tile = $8 \\times 8 = 64$ cm². Total area = $64 \\times 100 = 6.400$ cm².')}` },
+                { type: 'task', q: `Sebuah kubus es memiliki volume 1 dm³. Berapakah luas salah satu sisi kubus es tersebut? ${trans('An ice cube has a volume of 1 dm³. What is the area of one side of the ice cube?')}`, opts: ["1 dm²", "2 dm²", "3 dm²", "4 dm²", "6 dm²"], a: "1 dm²", exp: `Volume 1 dm³ berarti rusuknya 1 dm. Luas sisi = $1 \\times 1 = 1$ dm². ${trans('Volume 1 dm³ means edge is 1 dm. Side area = $1 \\times 1 = 1$ dm².')}` },
+                { type: 'task', q: `Di antara bilangan bulat berapakah nilai $\\sqrt{90}$ berada? ${trans('Between which whole numbers does the value of $\\sqrt{90}$ lie?')}`, opts: ["7 dan 8", "8 dan 9", "9 dan 10", "10 dan 11", "11 dan 12"], a: "9 dan 10", exp: `Karena $9^2 = 81$ dan $10^2 = 100$, maka $\\sqrt{90}$ berada di antara 9 dan 10. ${trans('Because $9^2 = 81$ and $10^2 = 100$, then $\\sqrt{90}$ is between 9 and 10.')}` }
+            ]
+        };
+
+        function renderContent() {
+            const contentArea = document.getElementById('contentArea');
+            const paginationArea = document.getElementById('paginationArea');
+            const sec = currentSection;
+            const secId = sec.id;
+            
+            // Inisialisasi state untuk section ini jika belum ada
+            if (!userAnswers[secId]) userAnswers[secId] = {};
+            if (sec.type === 'task' && !userAnswers[secId].tasks) {
+                userAnswers[secId].tasks = Array(10).fill(null);
+                userAnswers[secId].tasksState = Array(10).fill(null).map(() => ({ answered: false, correct: false }));
+            }
+
+            if (sec.type === 'consolidation') {
+                contentArea.innerHTML = `
+                    <div class="card">
+                        ${getIcon('intro')}
+                        <h3>Consolidation & Reflection</h3>
+                        <p>Selamat! Kamu telah menyelesaikan materi tentang Akar (Roots). Mari kita rangkum apa yang telah dipelajari hari ini.</p>
+                        ${trans('Congratulations! You have completed the material on Roots. Let\'s summarize what we learned today.')}
+                        <ul>
+                            <li>Akar kuadrat adalah kebalikan dari mengkuadratkan bilangan. ${trans('Square root is the inverse of squaring a number.')}</li>
+                            <li>$\\sqrt{x}$ artinya mencari bilangan yang dikalikan dirinya sendiri menghasilkan $x$. ${trans('The square root of $x$ means finding a number multiplied by itself resulting in $x$.')}</li>
+                        </ul>
+                        <p>Untuk melatih kemampuanmu lebih lanjut, silakan akses platform belajar kita:</p>
+                        <button class="btn" onclick="window.open('https://learn.algonova.id', '_blank')">Buka learn.algonova.id 🚀</button>
+                    </div>
+                `;
+                paginationArea.innerHTML = '';
+                // Panggil fungsi renderMath() di sini agar KaTeX terender sebelum return
+                renderMath();
+                return;
+            }
+
+            // Struktur halaman untuk Structured Sections
+            if (sec.type === 'structured') {
+                // Cek apakah data untuk section ini sudah ada
+                if (!contentData[secId] || contentData[secId].length === 0) {
+                    contentArea.innerHTML = `<div class="card"><h3>${sec.name}</h3><p>Materi untuk bagian ini sedang disiapkan... ${trans('Material for this section is being prepared...')}</p></div>`;
+                    paginationArea.innerHTML = '';
+                    return;
+                }
+
+                const data = contentData[secId];
+                const pageData = data[currentPage - 1];
+                
+                if(pageData.type === 'theory') {
+                    contentArea.innerHTML = `
+                        <div class="card">
+                            ${pageData.icon ? getIcon(pageData.icon) : getIcon('intro')}
+                            ${pageData.text}
+                        </div>
+                    `;
+                } else {
+                    renderTask(secId, currentPage - 1, pageData, false);
+                }
+
+                // Render Pagination
+                let pagBtns = '';
+                for(let i=1; i<=data.length; i++) {
+                    pagBtns += `<button class="${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+                }
+                paginationArea.innerHTML = pagBtns;
+
+            } 
+            // Struktur halaman untuk Task Sections
+            else if (sec.type === 'task') {
+                // Buat 10 task generic jika belum ada di contentData (akan diisi asli di bagian 4/5)
+                if (!contentData[secId] || contentData[secId].length === 0) {
+                    contentData[secId] = Array(10).fill(0).map((_, i) => ({
+                        type: 'task',
+                        q: `Soal cerita sementara untuk ${sec.name} nomor ${i+1}. ${trans('Temporary story question for task number ' + (i+1) + '.')}`,
+                        opts: ["Opsi A", "Opsi B", "Opsi C", "Opsi D", "Opsi E"],
+                        a: "Opsi A",
+                        exp: `Penjelasan sementara. ${trans('Temporary explanation.')}`
+                    }));
+                }
+                
+                const pageData = contentData[secId][currentPage - 1];
+                renderTask(secId, currentPage - 1, pageData, true);
+
+                // Render Pagination
+                let pagBtns = '';
+                for(let i=1; i<=10; i++) {
+                    pagBtns += `<button class="${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+                }
+                paginationArea.innerHTML = pagBtns;
+            }
+
+            // Render Math global agar semua simbol terbaca
+            renderMath();
+        }
+
+        // Fungsi untuk merender ulang KaTeX di seluruh body
+        function renderMath() {
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false},
+                        {left: '\\(', right: '\\)', display: false},
+                        {left: '\\[', right: '\\]', display: true}
+                    ]
+                });
+            }
+        }
+
+        function changePage(page) {
+            currentPage = page;
+            renderContent();
+        }
+
+        function renderTask(secId, taskIndex, pageData, isTaskSection) {
+            const contentArea = document.getElementById('contentArea');
+            const userState = userAnswers[secId];
+            
+            // Simpan state task section secara terpisah
+            const stateIdx = isTaskSection ? taskIndex : taskIndex;
+            const currentAnswer = userState[stateIdx] || "";
+            const isAnswered = userState[stateIdx + '_answered'] || false;
+            const isCorrect = userState[stateIdx + '_correct'] || false;
+
+            // Shuffle options sekali saja dan simpan di cache global
+            if (!userState[taskIndex + '_opts']) {
+                userState[taskIndex + '_opts'] = shuffleArray([...pageData.opts]);
+            }
+            const displayedOpts = userState[taskIndex + '_opts'];
+
+            let optionsHTML = '';
+            displayedOpts.forEach(opt => {
+                let cls = 'option';
+                if (currentAnswer === opt) {
+                    cls += ' selected';
+                    if (isAnswered) {
+                        cls += (opt === pageData.a) ? ' correct' : ' incorrect';
+                    }
+                }
+                optionsHTML += `
+                    <div class="${cls}" onclick="!${isAnswered} ? selectAnswer('${secId}', ${taskIndex}, '${opt.replace(/'/g, "\\'")}') : void(0)">
+                        <input type="radio" name="opt-${secId}-${taskIndex}" ${currentAnswer === opt ? 'checked' : ''} disabled>
+                        <span>${opt}</span>
+                    </div>
+                `;
+            });
+
+            let actionBtns = `
+                <div style="margin-top: 15px;">
+                    <button class="btn" onclick="checkAnswer('${secId}', ${taskIndex}, '${pageData.a.replace(/'/g, "\\'")}')">Cek Jawaban ${trans('Check Answer')}</button>
+                    <button class="btn btn-reset" onclick="resetAnswer('${secId}', ${taskIndex})">Reset ${trans('Reset')}</button>
+                    ${isTaskSection ? `<button class="btn btn-print" onclick="printTask('${secId}', ${currentSection.taskNum})">Print Task ${trans('Print Task')}</button>` : ''}
+                </div>
+            `;
+
+            let feedbackHTML = '';
+            if (isAnswered) {
+                if (isCorrect) {
+                    feedbackHTML = `<p style="color: var(--secondary); font-weight: bold; margin-top: 15px;">✔️ Jawaban Benar! ${trans('Correct Answer!')}</p>`;
+                } else {
+                    feedbackHTML = `<p style="color: var(--danger); font-weight: bold; margin-top: 15px;">❌ Jawaban Salah. ${trans('Wrong Answer.')}</p>`;
+                }
+                feedbackHTML += `
+                    <details>
+                        <summary>Lihat Penjelasan (View Explanation)</summary>
+                        <p style="margin-top: 10px;">${pageData.exp}</p>
+                    </details>
+                `;
+            }
+
+            contentArea.innerHTML = `
+                <div class="card">
+                    ${getIcon('root')}
+                    <h3>Soal ${taskIndex + 1}</h3>
+                    <p>${pageData.q}</p>
+                    <div class="options-container">
+                        ${optionsHTML}
+                    </div>
+                    ${actionBtns}
+                    ${feedbackHTML}
+                </div>
+            `;
+        }
+
+        function selectAnswer(secId, taskIndex, opt) {
+            userAnswers[secId][taskIndex] = opt;
+            renderContent();
+        }
+
+        function checkAnswer(secId, taskIndex, correctAns) {
+            const userAns = userAnswers[secId][taskIndex];
+            if (!userAns) {
+                alert('Silakan pilih jawaban terlebih dahulu! ' + trans('Please select an answer first!'));
+                return;
+            }
+            userAnswers[secId][taskIndex + '_answered'] = true;
+            userAnswers[secId][taskIndex + '_correct'] = (userAns === correctAns);
+            renderContent();
+        }
+
+        function resetAnswer(secId, taskIndex) {
+            userAnswers[secId][taskIndex] = null;
+            userAnswers[secId][taskIndex + '_answered'] = false;
+            userAnswers[secId][taskIndex + '_correct'] = false;
+            renderContent();
+        }
+
+        function printTask(secId, taskNum) {
+            const printArea = document.getElementById('printArea');
+            let correctCount = 0;
+            const data = contentData[secId];
+            
+            let tableRows = '';
+            data.forEach((q, i) => {
+                const userAns = userAnswers[secId][i] || "-";
+                const isCorrect = userAnswers[secId][i + '_correct'];
+                if (isCorrect) correctCount++;
+                const note = isCorrect ? "✔️" : (userAns !== "-" ? "❌" : "");
+                
+                // Buat elemen sementara untuk merender KaTeX menjadi teks biasa
+                let tempDiv = document.createElement('div');
+                tempDiv.innerHTML = q.q;
+                
+                // Hapus terlebih dahulu teks translasi bahasa Inggrisnya
+                let translations = tempDiv.querySelectorAll('.translation');
+                translations.forEach(t => t.remove());
+                
+                // Render simbol matematika di dalam elemen sementara
+                if (typeof renderMathInElement !== 'undefined') {
+                    renderMathInElement(tempDiv);
+                }
+                
+                // Ambil teks bersih (contoh: $14^2$ berubah menjadi 14²)
+                const cleanQ = tempDiv.innerText || tempDiv.textContent || "";
+
+                tableRows += `
+                    <tr>
+                        <td style="text-align: center;">${i + 1}</td>
+                        <td>${cleanQ}</td>
+                        <td>${userAns}</td>
+                        <td>${q.a}</td>
+                        <td style="text-align: center;">${note}</td>
+                    </tr>
+                `;
+            });
+
+            printArea.innerHTML = `
+                <div style="font-family: Arial, sans-serif; width: 100%; box-sizing: border-box;">
+                    <h2 style="text-align:center; margin-bottom: 0;">Math Tutoring by Deni</h2>
+                    <p style="text-align:center; margin-top: 5px;">Topic: Akar (Roots)</p>
+                    <hr>
+                    <table style="width: 100%; margin-bottom: 20px;">
+                        <tr><td><strong>Name:</strong> ........................</td><td><strong>Date:</strong> ........................</td></tr>
+                        <tr><td><strong>Task:</strong> ${taskNum}</td><td><strong>Score:</strong> ......../ 10</td></tr>
+                    </table>
+                    <table border="1" style="font-size: 11px;">
+                        <thead>
+                            <tr style="background: #f0f0f0;">
+                                <th style="width: 5%;">No.</th>
+                                <th style="width: 50%;">Question</th>
+                                <th style="width: 15%;">Student Answer</th>
+                                <th style="width: 15%;">Correct Answer</th>
+                                <th style="width: 15%;">Note</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tableRows}
+                        </tbody>
+                    </table>
+                    <p style="margin-top: 40px; text-align: right;">Checked by,<br><br><strong>Deni</strong></p>
+                </div>
+            `;
+
+            window.print();
+        }
+
+        // Render awal saat halaman dimuat (pastikan KaTeX sudah siap)
+        window.addEventListener('load', function() {
+            renderContent();
+        });
+    </script>
+</body>
+</html>
